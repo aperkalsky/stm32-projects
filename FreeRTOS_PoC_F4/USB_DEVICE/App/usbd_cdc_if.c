@@ -24,6 +24,8 @@
 /* USER CODE BEGIN INCLUDE */
 #include "my_rtt.h"
 #include "protocol.h"
+#include "usb_task.h"
+#include <stdbool.h>
 /* USER CODE END INCLUDE */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -159,6 +161,7 @@ static int8_t CDC_Init_FS(void)
   /* Set Application Buffers */
   USBD_CDC_SetTxBuffer(&hUsbDeviceFS, UserTxBufferFS, 0);
   USBD_CDC_SetRxBuffer(&hUsbDeviceFS, UserRxBufferFS);
+  App_USB_SetConfigured(true);
   return (USBD_OK);
   /* USER CODE END 3 */
 }
@@ -170,7 +173,8 @@ static int8_t CDC_Init_FS(void)
 static int8_t CDC_DeInit_FS(void)
 {
   /* USER CODE BEGIN 4 */
-  return (USBD_OK);
+	App_USB_SetConfigured(false);
+	return (USBD_OK);
   /* USER CODE END 4 */
 }
 

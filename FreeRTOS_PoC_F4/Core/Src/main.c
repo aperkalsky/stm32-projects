@@ -99,6 +99,7 @@ const osMutexAttr_t screenPosMutex_attributes = {
   .name = "screenPosMutex"
 };
 /* USER CODE BEGIN PV */
+static AppMode_t usb_mode;
 
 /* USER CODE END PV */
 
@@ -181,6 +182,7 @@ int main(void)
   MX_RNG_Init();
   MX_CAN1_Init();
   /* USER CODE BEGIN 2 */
+  MX_USB_DEVICE_Init();	/* init code for USB_DEVICE */
   lcdInit();
   lcdBacklightOn();
   lcdFillRGB(COLOR_WHITE);
@@ -236,6 +238,13 @@ int main(void)
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
   Touch_Init();
+  // Wait up to 5 seconds for USB host enumeration
+  usb_mode = App_DetectMode(5000);
+
+#if defined(DEBUG) && defined(ENABLE_RTT_LOGGING)
+  SEGGER_RTT_printf(0, "USB mode = %d\r\n", usb_mode);
+#endif
+
   /* USER CODE END RTOS_THREADS */
 
   /* USER CODE BEGIN RTOS_EVENTS */
@@ -702,8 +711,6 @@ static void MX_FSMC_Init(void)
 /* USER CODE END Header_StartDefaultTask */
 void StartDefaultTask(void *argument)
 {
-  /* init code for USB_DEVICE */
-  MX_USB_DEVICE_Init();
   /* USER CODE BEGIN 5 */
 	TickType_t lastWakeTime = xTaskGetTickCount();
 
