@@ -30,6 +30,7 @@
 #include "ili9341.h"
 #include "sampleImage.h"
 #include "touch.h"
+#include "debug_io.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -222,12 +223,6 @@ int main(void)
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
   Touch_Init();
-  // Wait up to 5 seconds for USB host enumeration
-  usb_mode = App_DetectMode(5000);
-
-#if defined(DEBUG) && defined(ENABLE_RTT_LOGGING)
-  SEGGER_RTT_printf(0, "USB mode = %d\r\n", usb_mode);
-#endif
 
   /* USER CODE END RTOS_THREADS */
 
@@ -661,6 +656,14 @@ void StartDefaultTask(void *argument)
   /* init code for USB_DEVICE */
   MX_USB_DEVICE_Init();
   /* USER CODE BEGIN 5 */
+
+  // Wait up to 5 seconds for USB host enumeration
+  usb_mode = App_DetectMode(5000);
+
+#if defined(DEBUG) && defined(ENABLE_RTT_LOGGING)
+  SEGGER_RTT_printf(0, "USB mode = %d\r\n", usb_mode);
+#endif
+
 	TickType_t lastWakeTime = xTaskGetTickCount();
 
 	// use LED0 as heartbeat
@@ -672,6 +675,22 @@ void StartDefaultTask(void *argument)
     HAL_GPIO_WritePin(GPIOF, LED_0_Pin, ledState);
   	vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(1000));
   	ledState = (ledState == GPIO_PIN_RESET)?GPIO_PIN_SET:GPIO_PIN_RESET;
+
+  	usb_mode = App_GetMode();
+
+  	switch(usb_mode)
+		{
+  	case APP_MODE_NORMAL:
+  		DBG0_High();
+  		break;
+
+  	case APP_MODE_SERVICE:
+  		DBG1_High();
+  		break;
+
+  	default:
+  		break;
+		}
   }
   /* USER CODE END 5 */
 }

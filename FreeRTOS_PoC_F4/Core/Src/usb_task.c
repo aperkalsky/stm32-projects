@@ -3,6 +3,7 @@
 #include "my_rtt.h"
 #include "protocol.h"
 #include "main.h"
+#include "debug_io.h"
 
 
 static volatile bool usbConfigured = false;
