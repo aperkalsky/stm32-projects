@@ -696,6 +696,20 @@ void StartDefaultTask(void *argument)
   // Wait up to 5 seconds for USB host enumeration
   usb_mode = App_DetectMode(5000);
 
+  switch(usb_mode)
+	{
+	case APP_MODE_NORMAL:
+		DBG0_High();
+		break;
+
+	case APP_MODE_SERVICE:
+		DBG1_High();
+		break;
+
+	default:
+		break;
+	}
+
 #if defined(DEBUG) && defined(ENABLE_RTT_LOGGING)
   SEGGER_RTT_printf(0, "USB mode = %d\r\n", usb_mode);
 #endif
@@ -711,22 +725,6 @@ void StartDefaultTask(void *argument)
     HAL_GPIO_WritePin(GPIOF, LED_0_Pin, ledState);
   	vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(1000));
   	ledState = (ledState == GPIO_PIN_RESET)?GPIO_PIN_SET:GPIO_PIN_RESET;
-
-  	usb_mode = App_GetMode();
-
-  	switch(usb_mode)
-		{
-  	case APP_MODE_NORMAL:
-  		DBG0_High();
-  		break;
-
-  	case APP_MODE_SERVICE:
-  		DBG1_High();
-  		break;
-
-  	default:
-  		break;
-		}
   }
   /* USER CODE END 5 */
 }

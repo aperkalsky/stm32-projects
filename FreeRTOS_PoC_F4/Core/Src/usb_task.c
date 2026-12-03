@@ -32,6 +32,7 @@ AppMode_t App_DetectMode(uint32_t timeout_ms)
 			appMode = APP_MODE_SERVICE;
 			return appMode;
 		}
+		 HAL_Delay(100);
 	}
 
 	appMode = APP_MODE_NORMAL;
