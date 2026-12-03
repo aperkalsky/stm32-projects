@@ -31,6 +31,7 @@
 #include "sampleImage.h"
 #include "touch.h"
 #include "debug_io.h"
+#include "rtc_manager.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -378,6 +379,10 @@ static void MX_RTC_Init(void)
   }
 
   /* USER CODE BEGIN Check_RTC_BKUP */
+  if(RTCM_IsRTCInitialized(&hrtc))
+  {
+  	return;
+  }
 
   /* USER CODE END Check_RTC_BKUP */
 
@@ -403,6 +408,9 @@ static void MX_RTC_Init(void)
   }
   /* USER CODE BEGIN RTC_Init 2 */
 
+  // write magic numbers to signify that the RTC was init, but the time is not set yet
+  HAL_RTCEx_BKUPWrite(&hrtc, RTC_BKP_DR0, RTC_INIT_MAGIC);
+  HAL_RTCEx_BKUPWrite(&hrtc, RTC_BKP_DR1, 0);
   /* USER CODE END RTC_Init 2 */
 
 }
