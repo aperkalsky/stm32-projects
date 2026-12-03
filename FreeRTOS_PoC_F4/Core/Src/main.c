@@ -30,7 +30,6 @@
 #include "ili9341.h"
 #include "sampleImage.h"
 #include "touch.h"
-#include "can_test.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -49,8 +48,6 @@
 /* USER CODE END PM */
 
 /* Private variables ---------------------------------------------------------*/
-CAN_HandleTypeDef hcan;
-
 CRC_HandleTypeDef hcrc;
 
 RNG_HandleTypeDef hrng;
@@ -113,7 +110,6 @@ static void MX_SPI1_Init(void);
 static void MX_SDIO_SD_Init(void);
 static void MX_FSMC_Init(void);
 static void MX_RNG_Init(void);
-static void MX_CAN1_Init(void);
 void StartDefaultTask(void *argument);
 void StartUsbTask(void *argument);
 void StartTouchTask(void *argument);
@@ -180,23 +176,11 @@ int main(void)
   MX_SDIO_SD_Init();
   MX_FSMC_Init();
   MX_RNG_Init();
-  MX_CAN1_Init();
   /* USER CODE BEGIN 2 */
   MX_USB_DEVICE_Init();	/* init code for USB_DEVICE */
   lcdInit();
   lcdBacklightOn();
   lcdFillRGB(COLOR_WHITE);
-
-  CAN_StartDriver();
-
-#ifdef DO_CAN_RX
-  CAN_RxInit();
-  RTT_puts(0, " CAN Rx started\r\n");
-#endif
-
-#ifdef DO_CAN_TX
-  CAN_TxInit();
-#endif
 
   /* USER CODE END 2 */
 
@@ -311,43 +295,6 @@ void SystemClock_Config(void)
   {
     Error_Handler();
   }
-}
-
-/**
-  * @brief CAN1 Initialization Function
-  * @param None
-  * @retval None
-  */
-static void MX_CAN1_Init(void)
-{
-
-  /* USER CODE BEGIN CAN1_Init 0 */
-
-  /* USER CODE END CAN1_Init 0 */
-
-  /* USER CODE BEGIN CAN1_Init 1 */
-
-  /* USER CODE END CAN1_Init 1 */
-  hcan.Instance = CAN1;
-  hcan.Init.Prescaler = 4;
-  hcan.Init.Mode = CAN_MODE_NORMAL;
-  hcan.Init.SyncJumpWidth = CAN_SJW_1TQ;
-  hcan.Init.TimeSeg1 = CAN_BS1_14TQ;
-  hcan.Init.TimeSeg2 = CAN_BS2_3TQ;
-  hcan.Init.TimeTriggeredMode = DISABLE;
-  hcan.Init.AutoBusOff = DISABLE;
-  hcan.Init.AutoWakeUp = DISABLE;
-  hcan.Init.AutoRetransmission = ENABLE;
-  hcan.Init.ReceiveFifoLocked = DISABLE;
-  hcan.Init.TransmitFifoPriority = DISABLE;
-  if (HAL_CAN_Init(&hcan) != HAL_OK)
-  {
-    Error_Handler();
-  }
-  /* USER CODE BEGIN CAN1_Init 2 */
-
-  /* USER CODE END CAN1_Init 2 */
-
 }
 
 /**
@@ -711,6 +658,8 @@ static void MX_FSMC_Init(void)
 /* USER CODE END Header_StartDefaultTask */
 void StartDefaultTask(void *argument)
 {
+  /* init code for USB_DEVICE */
+  MX_USB_DEVICE_Init();
   /* USER CODE BEGIN 5 */
 	TickType_t lastWakeTime = xTaskGetTickCount();
 
@@ -723,16 +672,6 @@ void StartDefaultTask(void *argument)
     HAL_GPIO_WritePin(GPIOF, LED_0_Pin, ledState);
   	vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(1000));
   	ledState = (ledState == GPIO_PIN_RESET)?GPIO_PIN_SET:GPIO_PIN_RESET;
-
-  	// for testing - send canned data over CAN
-    HAL_StatusTypeDef status;
-
-    status = CAN_Send();
-
-    if (status == HAL_OK)
-    {
-      CAN_TestModifyTxData();
-    }
   }
   /* USER CODE END 5 */
 }
