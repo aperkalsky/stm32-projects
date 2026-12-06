@@ -1,4 +1,3 @@
-import argparse
 from datetime import datetime
 import sys
 import os
@@ -11,22 +10,25 @@ from config.F4_config import SERIAL_PORT, BAUD_RATE
 
 
 DATE_TIME_FORMAT = "%Y-%m-%d %H:%M:%S"
+DATE_TIME_PROMPT = (
+    'Provide the desired date in format "2026-12-06 14:30:00" '
+    'or "now" to set a current date and time: '
+)
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(
-        description="Set the device date and time."
-    )
-    parser.add_argument(
-        "date_time",
-        help='date and time in the format "2026-12-06 14:30:00"',
-    )
-    args = parser.parse_args()
-
-    try:
-        date_time = datetime.strptime(args.date_time, DATE_TIME_FORMAT)
-    except ValueError as error:
-        parser.error(str(error))
+    user_input = input(DATE_TIME_PROMPT).strip()
+    if user_input.lower() == "now":
+        date_time = datetime.now()
+    else:
+        try:
+            date_time = datetime.strptime(user_input, DATE_TIME_FORMAT)
+        except ValueError:
+            print(
+                'Invalid date/time. Use "YYYY-MM-DD HH:MM:SS" or "now".',
+                file=sys.stderr,
+            )
+            return 2
 
     device = Device(SERIAL_PORT, BAUD_RATE)
     if not device.clock.set_time_date(date_time):
