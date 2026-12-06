@@ -9,6 +9,7 @@
 
 extern CRC_HandleTypeDef hcrc;
 extern USBD_HandleTypeDef hUsbDeviceFS;
+extern RTC_HandleTypeDef hrtc;
 
 extern volatile uint32_t gUsbRxHead;
 extern volatile uint32_t gUsbRxTail;
@@ -265,6 +266,91 @@ void OnCmdTest2(uint16_t seq)
 			0);
 }
 
+void OnCmdGetTimeDate(uint16_t seq)
+{
+  RTC_TimeTypeDef sTime = {0};
+  RTC_DateTypeDef sDate = {0};
+  HAL_StatusTypeDef result;
+	DATE_TIME_IN_OUT* pOut = (DATE_TIME_IN_OUT*)txPayload;
+
+	result = HAL_RTC_GetTime(&hrtc, &sTime, RTC_FORMAT_BCD);
+
+	if(result == HAL_OK)
+	{
+		pOut->Hours = sTime.Hours;
+		pOut->Minutes = sTime.Minutes;
+		pOut->Seconds = sTime.Seconds;
+
+		// now read the date
+		result = HAL_RTC_GetDate(&hrtc, &sDate, RTC_FORMAT_BCD);
+	}
+
+	if(result == HAL_OK)
+	{
+		pOut->Date = sDate.Date;
+		pOut->Month = sDate.Month;
+		pOut->Year = sDate.Year;
+
+		SendResponse(
+				CMD_GET_TIME_DATE,
+				seq,
+				TLV_STAT_OK,
+				txPayload,
+				sizeof(DATE_TIME_IN_OUT));
+	}
+	else
+	{
+		SendResponse(
+				CMD_GET_TIME_DATE,
+				seq,
+				TLV_STAT_FAILURE,
+				NULL,
+				0);
+	}
+}
+
+void OnCmdSetTimeDate(uint16_t seq,  uint8_t* payload)
+{
+  RTC_TimeTypeDef sTime = {0};
+  RTC_DateTypeDef sDate = {0};
+  HAL_StatusTypeDef result;
+	DATE_TIME_IN_OUT* pIn = (DATE_TIME_IN_OUT*)payload;
+
+	sTime.Hours = pIn->Hours;
+	sTime.Minutes = pIn->Minutes;
+	sTime.Seconds = pIn->Seconds;
+
+	result = HAL_RTC_SetTime(&hrtc, &sTime, RTC_FORMAT_BCD);
+
+	if(result == HAL_OK)
+	{
+		sDate.Date = pIn->Date;
+		sDate.Month = pIn->Month;
+		sDate.Year = pIn->Year;
+
+		result = HAL_RTC_SetDate(&hrtc, &sDate, RTC_FORMAT_BCD);
+	}
+
+	if(result == HAL_OK)
+	{
+		SendResponse(
+				CMD_SET_TIME_DATE,
+				seq,
+				TLV_STAT_OK,
+				NULL,
+				0);
+	}
+	else
+	{
+		SendResponse(
+				CMD_SET_TIME_DATE,
+				seq,
+				TLV_STAT_FAILURE,
+				NULL,
+				0);
+	}
+}
+
 void OnUnknownCommand(uint8_t type, uint16_t seq)
 {
 	SendResponse(
@@ -310,6 +396,14 @@ static void HandlePacket(
 
 	case CMD_TEST_2:
 		OnCmdTest2(seq);
+		break;
+
+	case CMD_GET_TIME_DATE:
+		OnCmdGetTimeDate(seq);
+		break;
+
+	case CMD_SET_TIME_DATE:
+		OnCmdSetTimeDate(seq, payload);
 		break;
 
 	default:

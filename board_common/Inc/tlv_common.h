@@ -63,6 +63,8 @@
 #define CMD_GET_TEMPERATURE    0x0B
 #define CMD_SAY                0x0C
 #define CMD_GET_WEATHER        0x0D
+#define CMD_GET_TIME_DATE      0x0E
+#define CMD_SET_TIME_DATE      0x0F
 
 
 // TLV response statuses

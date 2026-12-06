@@ -1,5 +1,5 @@
 # this class represents the target device as an instance that executes commands
-
+from api.clock import ClockApi
 from api.firmware import FirmwareApi
 from api.flash import FlashApi
 from api.common import CommonApi
@@ -26,6 +26,7 @@ class Device:
         self.adc = AdcApi(self)
         self.speech = SpeechApi(self)
         self.weather = WeatherApi(self)
+        self.clock = ClockApi(self)
 
         self._seq = 0
 

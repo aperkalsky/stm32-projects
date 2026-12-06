@@ -26,8 +26,21 @@
 
 import struct
 from dataclasses import dataclass
+from datetime import datetime
 from struct import calcsize
 from config.F4_config import FLASH_PAGE_SIZE
+
+
+def _to_bcd(value: int) -> int:
+    return (value // 10 << 4) | (value % 10)
+
+
+def _from_bcd(value: int) -> int:
+    tens, units = divmod(value, 16)
+    if tens > 9 or units > 9:
+        raise ValueError(f"invalid BCD value: 0x{value:02X}")
+    return tens * 10 + units
+
 
 #--------------------------------------------
 # direction IN - from the host to the board
@@ -165,3 +178,47 @@ class GetWeatherOut(SerializablePayload):
     def from_bytes(cls, payload):
         temperature, humidity, pressure = struct.unpack(cls.FORMAT, payload)
         return cls(temperature, humidity, pressure)
+
+@dataclass
+class GetDateTimeOut(SerializablePayload):
+    FORMAT = "<7B"
+
+    date_time: datetime
+
+    @classmethod
+    def from_bytes(cls, payload: bytes):
+        hours, minutes, seconds, _, month, day, year = struct.unpack(
+            cls.FORMAT, payload
+        )
+        return cls(datetime(
+            2000 + _from_bcd(year),
+            _from_bcd(month),
+            _from_bcd(day),
+            _from_bcd(hours),
+            _from_bcd(minutes),
+            _from_bcd(seconds),
+        ))
+
+@dataclass
+class SetDateTimeIn(SerializablePayload):
+    FORMAT = "<7B"
+
+    date_time: datetime
+
+    @classmethod
+    def pack(cls, date_time: datetime) -> bytes:
+        if not 2000 <= date_time.year <= 2099:
+            raise ValueError("date_time year must be between 2000 and 2099")
+
+        return struct.pack(
+            cls.FORMAT,
+            _to_bcd(date_time.hour),
+            _to_bcd(date_time.minute),
+            _to_bcd(date_time.second),
+            0,  # TimeFormat is unused in the device's 24-hour RTC mode.
+            _to_bcd(date_time.month),
+            _to_bcd(date_time.day),
+            _to_bcd(date_time.year % 100),
+        )
+
+
