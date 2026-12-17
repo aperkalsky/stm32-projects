@@ -1,5 +1,8 @@
 #include "fatfs.h"
 #include "logger.h"
+#include "my_rtt.h"
+
+#include <stdint.h>
 
 LogStatus_t LOG_CreateTestFile(void)
 {
@@ -37,4 +40,42 @@ LogStatus_t LOG_CreateTestFile(void)
 	}
 
 	return status;
+}
+
+LogStatus_t LOG_ReportFreeSpace(void)
+{
+	FRESULT result;
+	DWORD freeClusters;
+	FATFS *fileSystem;
+	uint32_t sectorSize;
+	uint64_t freeBytes;
+	uint32_t freeSpaceMiB;
+
+	result = f_mount(&SDFatFS, (const TCHAR *)SDPath, 1);
+	if (result != FR_OK)
+	{
+		return (result == FR_TIMEOUT) ? LOG_TIMEOUT : LOG_ERROR;
+	}
+
+	result = f_getfree((const TCHAR *)SDPath, &freeClusters, &fileSystem);
+	if (result != FR_OK)
+	{
+		return (result == FR_TIMEOUT) ? LOG_TIMEOUT : LOG_ERROR;
+	}
+	if (fileSystem == NULL)
+	{
+		return LOG_ERROR;
+	}
+
+#if _MAX_SS == _MIN_SS
+	sectorSize = _MIN_SS;
+#else
+	sectorSize = fileSystem->ssize;
+#endif
+
+	freeBytes = (uint64_t)freeClusters * fileSystem->csize * sectorSize;
+	freeSpaceMiB = (uint32_t)(freeBytes / (1024ULL * 1024ULL));
+	RTT_printf(0, "SD free space: %lu MiB\r\n", (unsigned long)freeSpaceMiB);
+
+	return LOG_OK;
 }

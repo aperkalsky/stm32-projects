@@ -638,6 +638,7 @@ void StartDefaultTask(void *argument)
   MX_USB_DEVICE_Init();
   /* USER CODE BEGIN 5 */
   LOG_CreateTestFile();
+  LOG_ReportFreeSpace();
 
   // Wait up to 5 seconds for USB host enumeration
   usb_mode = App_DetectMode(5000);

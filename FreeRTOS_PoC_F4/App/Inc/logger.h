@@ -10,5 +10,6 @@ typedef enum{
 }LogStatus_t;
 
 LogStatus_t LOG_CreateTestFile(void);
+LogStatus_t LOG_ReportFreeSpace(void);
 
 #endif
