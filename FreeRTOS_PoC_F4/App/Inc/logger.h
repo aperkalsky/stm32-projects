@@ -19,6 +19,7 @@ typedef struct
 	uint32_t fileSize;
 } FILE_INFO;
 
+#pragma pack(push, 1)
 
 typedef struct
 {
@@ -32,8 +33,6 @@ typedef struct
 	uint32_t humidity_x100;
 	uint32_t pressure_x100;
 }WEATHER_MEASUREMENT;
-
-#pragma pack(push, 1)
 
 typedef struct
 {
