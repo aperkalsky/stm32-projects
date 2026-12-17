@@ -658,6 +658,17 @@ void StartDefaultTask(void *argument)
     }
   }
 
+  uint16_t numFiles = 0;
+  if(LOG_GetNumFiles(&numFiles) == LOG_OK)
+  {
+  	for(uint16_t i = 0; i < numFiles; i++)
+  	{
+  		FILE_INFO info;
+  		LOG_GetFileInfo(i, &info);
+  		RTT_printf(0, "%s %d\r\n", info.fileName, info.fileSize);
+  	}
+  }
+
   // Wait up to 5 seconds for USB host enumeration
   usb_mode = App_DetectMode(5000);
 
