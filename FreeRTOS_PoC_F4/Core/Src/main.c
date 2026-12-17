@@ -637,10 +637,26 @@ void StartDefaultTask(void *argument)
   /* init code for USB_DEVICE */
   MX_USB_DEVICE_Init();
   /* USER CODE BEGIN 5 */
-  LOG_CreateTestFile();
-  uint32_t free_bytes;
-  LOG_ReportFreeSpace(&free_bytes);
-  (void)free_bytes;
+  LogStatus_t logStatus = LOG_Init();
+  if (logStatus != LOG_OK)
+  {
+    RTT_printf(0, "Logger initialization failed: %d\r\n", (int)logStatus);
+  }
+  else
+  {
+    logStatus = LOG_CreateTestFile();
+    if (logStatus != LOG_OK)
+    {
+      RTT_printf(0, "Test file creation failed: %d\r\n", (int)logStatus);
+    }
+
+    uint32_t free_bytes;
+    logStatus = LOG_ReportFreeSpace(&free_bytes);
+    if (logStatus != LOG_OK)
+    {
+      RTT_printf(0, "Free-space query failed: %d\r\n", (int)logStatus);
+    }
+  }
 
   // Wait up to 5 seconds for USB host enumeration
   usb_mode = App_DetectMode(5000);

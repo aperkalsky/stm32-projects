@@ -4,6 +4,27 @@
 
 #include <stdint.h>
 
+static uint8_t loggerInitialized;
+
+LogStatus_t LOG_Init(void)
+{
+	FRESULT result;
+
+	if (loggerInitialized)
+	{
+		return LOG_OK;
+	}
+
+	result = f_mount(&SDFatFS, (const TCHAR *)SDPath, 1);
+	if (result != FR_OK)
+	{
+		return (result == FR_TIMEOUT) ? LOG_TIMEOUT : LOG_ERROR;
+	}
+
+	loggerInitialized = 1U;
+	return LOG_OK;
+}
+
 LogStatus_t LOG_CreateTestFile(void)
 {
 	static const char message[] = "Hello world";
@@ -11,10 +32,9 @@ LogStatus_t LOG_CreateTestFile(void)
 	UINT bytesWritten;
 	LogStatus_t status = LOG_OK;
 
-	result = f_mount(&SDFatFS, (const TCHAR *)SDPath, 1);
-	if (result != FR_OK)
+	if (!loggerInitialized)
 	{
-		return (result == FR_TIMEOUT) ? LOG_TIMEOUT : LOG_ERROR;
+		return LOG_ERROR;
 	}
 
 	result = f_open(&SDFile, "/test.txt", FA_CREATE_ALWAYS | FA_WRITE);
@@ -51,10 +71,13 @@ LogStatus_t LOG_ReportFreeSpace(uint32_t* pBytes)
 	uint64_t freeBytes;
 	uint32_t freeSpaceMiB;
 
-	result = f_mount(&SDFatFS, (const TCHAR *)SDPath, 1);
-	if (result != FR_OK)
+	if (pBytes == NULL)
 	{
-		return (result == FR_TIMEOUT) ? LOG_TIMEOUT : LOG_ERROR;
+		return LOG_INVALID_ARGUMENT;
+	}
+	if (!loggerInitialized)
+	{
+		return LOG_ERROR;
 	}
 
 	result = f_getfree((const TCHAR *)SDPath, &freeClusters, &fileSystem);
@@ -77,7 +100,7 @@ LogStatus_t LOG_ReportFreeSpace(uint32_t* pBytes)
 	freeSpaceMiB = (uint32_t)(freeBytes / (1024ULL * 1024ULL));
 	RTT_printf(0, "SD free space: %lu MiB\r\n", (unsigned long)freeSpaceMiB);
 
-	*pBytes = freeBytes;
+	*pBytes = (uint32_t)freeBytes;
 
 	return LOG_OK;
 }
