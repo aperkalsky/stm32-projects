@@ -85,7 +85,7 @@ const osThreadAttr_t usbTask_attributes = {
 osThreadId_t loggerTaskHandle;
 const osThreadAttr_t loggerTask_attributes = {
   .name = "loggerTask",
-  .stack_size = 256 * 4,
+  .stack_size = 512 * 4,
   .priority = (osPriority_t) osPriorityLow,
 };
 /* Definitions for screenPosMutex */
@@ -201,7 +201,10 @@ int main(void)
   /* USER CODE END RTOS_TIMERS */
 
   /* USER CODE BEGIN RTOS_QUEUES */
-  /* add queues, ... */
+  if (LOG_QueueInit() != LOG_OK)
+  {
+    RTT_printf(0, "Logger queue creation failed\r\n");
+  }
   /* USER CODE END RTOS_QUEUES */
 
   /* Create the thread(s) */
@@ -648,40 +651,6 @@ void StartDefaultTask(void *argument)
   /* init code for USB_DEVICE */
   MX_USB_DEVICE_Init();
   /* USER CODE BEGIN 5 */
-  LogStatus_t logStatus = LOG_Init();
-  if (logStatus != LOG_OK)
-  {
-    RTT_printf(0, "Logger initialization failed: %d\r\n", (int)logStatus);
-  }
-  else
-  {
-    logStatus = LOG_CreateTestFile();
-    if (logStatus != LOG_OK)
-    {
-      RTT_printf(0, "Test file creation failed: %d\r\n", (int)logStatus);
-    }
-
-    uint32_t free_bytes;
-    logStatus = LOG_ReportFreeSpace(&free_bytes);
-    if (logStatus != LOG_OK)
-    {
-      RTT_printf(0, "Free-space query failed: %d\r\n", (int)logStatus);
-    }
-
-    // to be removed
-    LOG_ReportUsedSpace(&free_bytes);
-  }
-
-  uint16_t numFiles = 0;
-  if(LOG_GetNumFiles(&numFiles) == LOG_OK)
-  {
-  	for(uint16_t i = 0; i < numFiles; i++)
-  	{
-  		FILE_INFO info;
-  		LOG_GetFileInfo(i, &info);
-  		RTT_printf(0, "%s %d\r\n", info.fileName, info.fileSize);
-  	}
-  }
 
   // Wait up to 5 seconds for USB host enumeration
   usb_mode = App_DetectMode(5000);
@@ -743,11 +712,7 @@ void StartUsbTask(void *argument)
 void StartLoggerTask(void *argument)
 {
   /* USER CODE BEGIN StartLoggerTask */
-  /* Infinite loop */
-  for(;;)
-  {
-    osDelay(1);
-  }
+  LoggerTask_Run(argument);
   /* USER CODE END StartLoggerTask */
 }
 
