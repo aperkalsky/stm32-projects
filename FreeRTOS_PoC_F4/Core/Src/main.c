@@ -33,6 +33,7 @@
 #include "touch.h"
 #include "debug_io.h"
 #include "rtc_manager.h"
+#include "logger.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -686,6 +687,7 @@ void StartDefaultTask(void *argument)
   /* init code for USB_DEVICE */
   MX_USB_DEVICE_Init();
   /* USER CODE BEGIN 5 */
+  LOG_CreateTestFile();
 
   // Wait up to 5 seconds for USB host enumeration
   usb_mode = App_DetectMode(5000);
