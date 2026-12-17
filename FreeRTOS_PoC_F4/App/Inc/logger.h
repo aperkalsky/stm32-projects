@@ -54,7 +54,8 @@ LogStatus_t LOG_ReportUsedSpace(uint32_t* pBytes);
 LogStatus_t LOG_GetNumFiles(uint16_t* pNum);
 /* fileIndex is zero-based in FatFs directory iteration order. */
 LogStatus_t LOG_GetFileInfo(uint8_t fileIndex, FILE_INFO* pInfo);
-LogStatus_t LOG_LogMeasurement(WEATHER_MEASUREMENT* pMeasurement);
+LogStatus_t LOG_SaveMeasurement(WEATHER_MEASUREMENT* pMeasurement);	// write to SD card
+LogStatus_t LOG_ReadFile(char* fileName, uint8_t* pData, uint32_t offset, uint16_t size);
 void LoggerTask_Run(void *argument);
 
 #endif
