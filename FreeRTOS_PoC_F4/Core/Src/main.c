@@ -81,6 +81,13 @@ const osThreadAttr_t usbTask_attributes = {
   .stack_size = 196 * 4,
   .priority = (osPriority_t) osPriorityNormal1,
 };
+/* Definitions for loggerTask */
+osThreadId_t loggerTaskHandle;
+const osThreadAttr_t loggerTask_attributes = {
+  .name = "loggerTask",
+  .stack_size = 256 * 4,
+  .priority = (osPriority_t) osPriorityLow,
+};
 /* Definitions for screenPosMutex */
 osMutexId_t screenPosMutexHandle;
 const osMutexAttr_t screenPosMutex_attributes = {
@@ -103,6 +110,7 @@ static void MX_FSMC_Init(void);
 static void MX_RNG_Init(void);
 void StartDefaultTask(void *argument);
 void StartUsbTask(void *argument);
+void StartLoggerTask(void *argument);
 
 /* USER CODE BEGIN PFP */
 
@@ -202,6 +210,9 @@ int main(void)
 
   /* creation of usbTask */
   usbTaskHandle = osThreadNew(StartUsbTask, NULL, &usbTask_attributes);
+
+  /* creation of loggerTask */
+  loggerTaskHandle = osThreadNew(StartLoggerTask, NULL, &loggerTask_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -656,6 +667,9 @@ void StartDefaultTask(void *argument)
     {
       RTT_printf(0, "Free-space query failed: %d\r\n", (int)logStatus);
     }
+
+    // to be removed
+    LOG_ReportUsedSpace(&free_bytes);
   }
 
   uint16_t numFiles = 0;
@@ -717,6 +731,24 @@ void StartUsbTask(void *argument)
   /* USER CODE BEGIN StartUsbTask */
 	UsbTask_Run(argument);
   /* USER CODE END StartUsbTask */
+}
+
+/* USER CODE BEGIN Header_StartLoggerTask */
+/**
+* @brief Function implementing the loggerTask thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_StartLoggerTask */
+void StartLoggerTask(void *argument)
+{
+  /* USER CODE BEGIN StartLoggerTask */
+  /* Infinite loop */
+  for(;;)
+  {
+    osDelay(1);
+  }
+  /* USER CODE END StartLoggerTask */
 }
 
 /**

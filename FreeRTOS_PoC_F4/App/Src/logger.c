@@ -63,16 +63,16 @@ LogStatus_t LOG_CreateTestFile(void)
 	return status;
 }
 
-LogStatus_t LOG_ReportFreeSpace(uint32_t* pBytes)
+static LogStatus_t LOG_GetSpaceUsage(uint64_t* pFreeBytes, uint64_t* pUsedBytes)
 {
 	FRESULT result;
 	DWORD freeClusters;
 	FATFS *fileSystem;
 	uint32_t sectorSize;
-	uint64_t freeBytes;
-	uint32_t freeSpaceMiB;
+	DWORD totalClusters;
+	uint64_t clusterSizeBytes;
 
-	if (pBytes == NULL)
+	if ((pFreeBytes == NULL) && (pUsedBytes == NULL))
 	{
 		return LOG_INVALID_ARGUMENT;
 	}
@@ -90,6 +90,16 @@ LogStatus_t LOG_ReportFreeSpace(uint32_t* pBytes)
 	{
 		return LOG_ERROR;
 	}
+	if (fileSystem->n_fatent < 2U)
+	{
+		return LOG_ERROR;
+	}
+
+	totalClusters = fileSystem->n_fatent - 2U;
+	if (freeClusters > totalClusters)
+	{
+		return LOG_ERROR;
+	}
 
 #if _MAX_SS == _MIN_SS
 	sectorSize = _MIN_SS;
@@ -97,11 +107,65 @@ LogStatus_t LOG_ReportFreeSpace(uint32_t* pBytes)
 	sectorSize = fileSystem->ssize;
 #endif
 
-	freeBytes = (uint64_t)freeClusters * fileSystem->csize * sectorSize;
+	clusterSizeBytes = (uint64_t)fileSystem->csize * sectorSize;
+	if (pFreeBytes != NULL)
+	{
+		*pFreeBytes = (uint64_t)freeClusters * clusterSizeBytes;
+	}
+	if (pUsedBytes != NULL)
+	{
+		*pUsedBytes = (uint64_t)(totalClusters - freeClusters) * clusterSizeBytes;
+	}
+
+	return LOG_OK;
+}
+
+LogStatus_t LOG_ReportFreeSpace(uint32_t* pBytes)
+{
+	LogStatus_t status;
+	uint64_t freeBytes;
+	uint32_t freeSpaceMiB;
+
+	if (pBytes == NULL)
+	{
+		return LOG_INVALID_ARGUMENT;
+	}
+
+	status = LOG_GetSpaceUsage(&freeBytes, NULL);
+	if (status != LOG_OK)
+	{
+		return status;
+	}
+
 	freeSpaceMiB = (uint32_t)(freeBytes / (1024ULL * 1024ULL));
 	RTT_printf(0, "SD free space: %lu MiB\r\n", (unsigned long)freeSpaceMiB);
 
 	*pBytes = (uint32_t)freeBytes;
+
+	return LOG_OK;
+}
+
+LogStatus_t LOG_ReportUsedSpace(uint32_t* pBytes)
+{
+	LogStatus_t status;
+	uint64_t usedBytes;
+	uint32_t usedSpaceMiB;
+
+	if (pBytes == NULL)
+	{
+		return LOG_INVALID_ARGUMENT;
+	}
+
+	status = LOG_GetSpaceUsage(NULL, &usedBytes);
+	if (status != LOG_OK)
+	{
+		return status;
+	}
+
+	usedSpaceMiB = (uint32_t)(usedBytes / (1024ULL * 1024ULL));
+	RTT_printf(0, "SD used space: %lu MiB\r\n", (unsigned long)usedSpaceMiB);
+
+	*pBytes = (uint32_t)usedBytes;
 
 	return LOG_OK;
 }
