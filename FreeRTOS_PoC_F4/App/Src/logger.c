@@ -42,7 +42,7 @@ LogStatus_t LOG_CreateTestFile(void)
 	return status;
 }
 
-LogStatus_t LOG_ReportFreeSpace(void)
+LogStatus_t LOG_ReportFreeSpace(uint32_t* pBytes)
 {
 	FRESULT result;
 	DWORD freeClusters;
@@ -76,6 +76,8 @@ LogStatus_t LOG_ReportFreeSpace(void)
 	freeBytes = (uint64_t)freeClusters * fileSystem->csize * sectorSize;
 	freeSpaceMiB = (uint32_t)(freeBytes / (1024ULL * 1024ULL));
 	RTT_printf(0, "SD free space: %lu MiB\r\n", (unsigned long)freeSpaceMiB);
+
+	*pBytes = freeBytes;
 
 	return LOG_OK;
 }
