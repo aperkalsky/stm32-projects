@@ -3,9 +3,12 @@
 
 #include <stdint.h>
 #include "flash.h"
+#include "logger.h"
 #include "tlv_common.h"
 
 #define RX_RING_SIZE           1024 // ring buffer for collecting Rx packets
+
+#define SD_FILE_READ_BUF_SIZE  256
 
 
 // buffers to send/receive data from/to USB stack
@@ -57,6 +60,36 @@ typedef struct
 	float humidity;
 	float pressure;
 } GET_WEATHER_OUT;
+
+typedef struct
+{
+	uint32_t freeBytes;
+	uint32_t usedBytes;
+	uint16_t numFiles;
+} SD_CARD_INFO_OUT;
+
+typedef struct
+{
+	uint8_t fileIndex;
+} SD_FILE_INFO_IN;
+
+typedef struct
+{
+	char fileName[FILE_NAME_8_3_BUF_SIZE];
+	uint32_t fileSize;
+} SD_FILE_INFO_OUT;
+
+typedef struct
+{
+	char* fileName;
+	uint32_t offset;
+	uint16_t numBytes;
+} SD_FILE_DATA_IN;
+
+typedef struct
+{
+	uint8_t data[SD_FILE_READ_BUF_SIZE];
+} SD_FILE_DATA_OUT;
 
 typedef struct{
   uint8_t Hours;            /*!< Specifies the RTC Time Hour.

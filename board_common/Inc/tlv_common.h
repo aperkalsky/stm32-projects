@@ -65,6 +65,9 @@
 #define CMD_GET_WEATHER        0x0D
 #define CMD_GET_TIME_DATE      0x0E
 #define CMD_SET_TIME_DATE      0x0F
+#define CMD_GET_SD_CARD_INFO   0x10
+#define CMD_GET_SD_FILE_INFO   0x11
+#define CMD_GET_SD_FILE_DATA   0x12
 
 
 // TLV response statuses
