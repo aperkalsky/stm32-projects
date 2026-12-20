@@ -30,9 +30,9 @@
 #include "flash.h"
 #include "ili9341.h"
 #include "sampleImage.h"
-#include "debug_io.h"
 #include "rtc_manager.h"
 #include "logger.h"
+#include "measurement.h"
 #include "weather.h"
 /* USER CODE END Includes */
 
@@ -111,7 +111,6 @@ const osMutexAttr_t screenPosMutex_attributes = {
   .name = "screenPosMutex"
 };
 /* USER CODE BEGIN PV */
-static AppMode_t usb_mode;
 
 /* USER CODE END PV */
 
@@ -129,7 +128,7 @@ static void MX_I2C2_Init(void);
 void StartDefaultTask(void *argument);
 void StartUsbTask(void *argument);
 void StartLoggerTask(void *argument);
-void StartMeasuremenrTask(void *argument);
+void StartMeasurementTask(void *argument);
 void StartDisplayTask(void *argument);
 
 /* USER CODE BEGIN PFP */
@@ -245,7 +244,7 @@ int main(void)
   loggerTaskHandle = osThreadNew(StartLoggerTask, NULL, &loggerTask_attributes);
 
   /* creation of measurementTask */
-  measurementTaskHandle = osThreadNew(StartMeasuremenrTask, NULL, &measurementTask_attributes);
+  measurementTaskHandle = osThreadNew(StartMeasurementTask, NULL, &measurementTask_attributes);
 
   /* creation of displayTask */
   displayTaskHandle = osThreadNew(StartDisplayTask, NULL, &displayTask_attributes);
@@ -719,27 +718,6 @@ void StartDefaultTask(void *argument)
   MX_USB_DEVICE_Init();
   /* USER CODE BEGIN 5 */
 
-  // Wait up to 5 seconds for USB host enumeration
-  usb_mode = App_DetectMode(5000);
-
-  switch(usb_mode)
-	{
-	case APP_MODE_NORMAL:
-		DBG0_High();
-		break;
-
-	case APP_MODE_SERVICE:
-		DBG1_High();
-		break;
-
-	default:
-		break;
-	}
-
-#if defined(DEBUG) && defined(ENABLE_RTT_LOGGING)
-  SEGGER_RTT_printf(0, "USB mode = %d\r\n", usb_mode);
-#endif
-
 	TickType_t lastWakeTime = xTaskGetTickCount();
 
 	// use LED0 as heartbeat
@@ -783,22 +761,18 @@ void StartLoggerTask(void *argument)
   /* USER CODE END StartLoggerTask */
 }
 
-/* USER CODE BEGIN Header_StartMeasuremenrTask */
+/* USER CODE BEGIN Header_StartMeasurementTask */
 /**
 * @brief Function implementing the measurementTask thread.
 * @param argument: Not used
 * @retval None
 */
-/* USER CODE END Header_StartMeasuremenrTask */
-void StartMeasuremenrTask(void *argument)
+/* USER CODE END Header_StartMeasurementTask */
+void StartMeasurementTask(void *argument)
 {
-  /* USER CODE BEGIN StartMeasuremenrTask */
-  /* Infinite loop */
-  for(;;)
-  {
-    osDelay(1);
-  }
-  /* USER CODE END StartMeasuremenrTask */
+  /* USER CODE BEGIN StartMeasurementTask */
+  MeasurementTask_Run(argument);
+  /* USER CODE END StartMeasurementTask */
 }
 
 /* USER CODE BEGIN Header_StartDisplayTask */
