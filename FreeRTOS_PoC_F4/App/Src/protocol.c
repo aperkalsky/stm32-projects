@@ -291,6 +291,117 @@ static void OnCmdGetWeather(uint16_t seq, uint8_t *payload)
 	}
 }
 
+static void OnCmdGetSdCardInfo(uint16_t seq, uint16_t len)
+{
+	SD_CARD_INFO_OUT* pOut = (SD_CARD_INFO_OUT*)txPayload;
+	LogStatus_t status;
+
+	if (len != 0U)
+	{
+		SendResponse(CMD_GET_SD_CARD_INFO, seq,
+		             TLV_STAT_INVALID_ARGUMENT, NULL, 0U);
+		return;
+	}
+
+	memset(pOut, 0, sizeof(*pOut));
+	status = LOG_ReportFreeSpace(&pOut->freeBytes);
+	if (status == LOG_OK)
+	{
+		status = LOG_ReportUsedSpace(&pOut->usedBytes);
+	}
+	if (status == LOG_OK)
+	{
+		status = LOG_GetNumFiles(&pOut->numFiles);
+	}
+
+	if (status == LOG_OK)
+	{
+		SendResponse(CMD_GET_SD_CARD_INFO, seq, TLV_STAT_OK,
+		             txPayload, sizeof(*pOut));
+		return;
+	}
+
+	RTT_printf(0, "SD card info query failed: %d\r\n", (int)status);
+	SendResponse(CMD_GET_SD_CARD_INFO, seq, TLV_STAT_FAILURE,
+	             NULL, 0U);
+}
+
+static void OnCmdGetSdFileInfo(uint16_t seq, uint8_t* payload, uint16_t len)
+{
+	SD_FILE_INFO_IN* pIn = (SD_FILE_INFO_IN*)payload;
+	SD_FILE_INFO_OUT* pOut = (SD_FILE_INFO_OUT*)txPayload;
+	FILE_INFO fileInfo;
+	LogStatus_t status;
+
+	if (len != sizeof(*pIn))
+	{
+		SendResponse(CMD_GET_SD_FILE_INFO, seq,
+		             TLV_STAT_INVALID_ARGUMENT, NULL, 0U);
+		return;
+	}
+
+	status = LOG_GetFileInfo(pIn->fileIndex, &fileInfo);
+	if (status == LOG_OK)
+	{
+		memcpy(pOut->fileName, fileInfo.fileName, sizeof(pOut->fileName));
+		pOut->fileSize = fileInfo.fileSize;
+		SendResponse(CMD_GET_SD_FILE_INFO, seq, TLV_STAT_OK,
+		             txPayload, sizeof(*pOut));
+		return;
+	}
+
+	RTT_printf(0, "SD file info query failed: %d\r\n", (int)status);
+	SendResponse(CMD_GET_SD_FILE_INFO, seq,
+	             (status == LOG_INVALID_ARGUMENT)
+	             ? TLV_STAT_INVALID_ARGUMENT : TLV_STAT_FAILURE,
+	             NULL, 0U);
+}
+
+static void OnCmdGetSdFileData(uint16_t seq, uint8_t* payload, uint16_t len)
+{
+	SD_FILE_DATA_IN* pIn = (SD_FILE_DATA_IN*)payload;
+	SD_FILE_DATA_OUT* pOut = (SD_FILE_DATA_OUT*)txPayload;
+	uint32_t fileNameLength = 0U;
+	LogStatus_t status;
+
+	if (len != sizeof(*pIn))
+	{
+		SendResponse(CMD_GET_SD_FILE_DATA, seq,
+		             TLV_STAT_INVALID_ARGUMENT, NULL, 0U);
+		return;
+	}
+
+	while ((fileNameLength < sizeof(pIn->fileName)) &&
+	       (pIn->fileName[fileNameLength] != '\0'))
+	{
+		++fileNameLength;
+	}
+	if ((fileNameLength == 0U) ||
+	    (fileNameLength >= sizeof(pIn->fileName)) ||
+	    (pIn->numBytes == 0U) ||
+	    (pIn->numBytes > sizeof(pOut->data)))
+	{
+		SendResponse(CMD_GET_SD_FILE_DATA, seq,
+		             TLV_STAT_INVALID_ARGUMENT, NULL, 0U);
+		return;
+	}
+
+	memset(pOut, 0, sizeof(*pOut));
+	status = LOG_ReadFile(pIn->fileName, pOut->data, pIn->offset, pIn->numBytes);
+	if (status == LOG_OK)
+	{
+		SendResponse(CMD_GET_SD_FILE_DATA, seq, TLV_STAT_OK,
+		             txPayload, sizeof(*pOut));
+		return;
+	}
+
+	RTT_printf(0, "SD file data read failed: %d\r\n", (int)status);
+	SendResponse(CMD_GET_SD_FILE_DATA, seq,
+	             (status == LOG_INVALID_ARGUMENT)
+	             ? TLV_STAT_INVALID_ARGUMENT : TLV_STAT_FAILURE,
+	             NULL, 0U);
+}
+
 void OnCmdGetTimeDate(uint16_t seq)
 {
   RTC_TimeTypeDef sTime = {0};
@@ -399,6 +510,18 @@ static void HandlePacket(
 
 	switch(type)
 	{
+	case CMD_GET_SD_CARD_INFO:
+		OnCmdGetSdCardInfo(seq, len);
+		break;
+
+	case CMD_GET_SD_FILE_INFO:
+		OnCmdGetSdFileInfo(seq, payload, len);
+		break;
+
+	case CMD_GET_SD_FILE_DATA:
+		OnCmdGetSdFileData(seq, payload, len);
+		break;
+
 	case CMD_GET_FW_VERSION:
 		OnCmdGetFwVersion(seq);
 		break;

@@ -81,7 +81,7 @@ typedef struct
 
 typedef struct
 {
-	char* fileName;
+	char fileName[FILE_NAME_8_3_BUF_SIZE];
 	uint32_t offset;
 	uint16_t numBytes;
 } SD_FILE_DATA_IN;
