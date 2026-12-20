@@ -6,6 +6,7 @@ from api.common import CommonApi
 from api.pwm_led import PwmLedApi
 from api.adc import AdcApi
 from api.speech import SpeechApi
+from api.sd import SdApi
 from api.weather import WeatherApi
 from protocol.tlv import TlvResponse, TlvRequest, build_request, parse_response
 from protocol.transport import CdcTransport
@@ -25,6 +26,7 @@ class Device:
         self.pwm = PwmLedApi(self)
         self.adc = AdcApi(self)
         self.speech = SpeechApi(self)
+        self.sd = SdApi(self)
         self.weather = WeatherApi(self)
         self.clock = ClockApi(self)
 

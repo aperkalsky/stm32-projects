@@ -222,3 +222,78 @@ class SetDateTimeIn(SerializablePayload):
         )
 
 
+@dataclass
+class SdCardInfoOut(SerializablePayload):
+    FORMAT = "<IIH"
+
+    free_bytes: int
+    used_bytes: int
+    num_files: int
+
+    @classmethod
+    def from_bytes(cls, payload: bytes):
+        if len(payload) != cls.size():
+            raise ValueError(f"SD card info payload must be {cls.size()} bytes")
+        return cls(*struct.unpack(cls.FORMAT, payload))
+
+
+@dataclass
+class SdFileInfoIn(SerializablePayload):
+    FORMAT = "<B"
+
+    file_index: int
+
+    @classmethod
+    def pack(cls, file_index: int) -> bytes:
+        if not 0 <= file_index <= 0xFF:
+            raise ValueError("file index must be in range 0..255")
+        return struct.pack(cls.FORMAT, file_index)
+
+
+@dataclass
+class SdFileInfoOut(SerializablePayload):
+    FORMAT = "<14sI"
+
+    file_name: str
+    file_size: int
+
+    @classmethod
+    def from_bytes(cls, payload: bytes):
+        if len(payload) != cls.size():
+            raise ValueError(f"SD file info payload must be {cls.size()} bytes")
+        file_name, file_size = struct.unpack(cls.FORMAT, payload)
+        return cls(file_name.split(b"\0", 1)[0].decode("ascii"), file_size)
+
+
+@dataclass
+class SdFileDataIn(SerializablePayload):
+    FORMAT = "<14sIH"
+
+    file_name: str
+    offset: int
+    num_bytes: int
+
+    @classmethod
+    def pack(cls, file_name: str, offset: int, num_bytes: int) -> bytes:
+        encoded_name = file_name.encode("ascii")
+        if not encoded_name or len(encoded_name) >= 14:
+            raise ValueError("file name must contain 1..13 ASCII bytes")
+        if not 0 <= offset <= 0xFFFFFFFF:
+            raise ValueError("file offset must be in range 0..4294967295")
+        if not 1 <= num_bytes <= 256:
+            raise ValueError("number of bytes must be in range 1..256")
+        return struct.pack(cls.FORMAT, encoded_name, offset, num_bytes)
+
+
+@dataclass
+class SdFileDataOut(SerializablePayload):
+    FORMAT = "<256s"
+
+    data: bytes
+
+    @classmethod
+    def from_bytes(cls, payload: bytes):
+        if len(payload) != cls.size():
+            raise ValueError(f"SD file data payload must be {cls.size()} bytes")
+        return cls(struct.unpack(cls.FORMAT, payload)[0])
+
