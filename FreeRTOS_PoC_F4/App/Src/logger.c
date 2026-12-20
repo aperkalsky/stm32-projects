@@ -9,6 +9,7 @@
 #include <string.h>
 
 #define LOG_MAX_MONTHLY_LOG_FILES	256U
+#define LOG_WRITE_ALLOCATION_RESERVE_CLUSTERS	2U
 
 static uint8_t loggerInitialized;
 static osMessageQueueId_t loggerInputQueue;
@@ -90,7 +91,9 @@ LogStatus_t LOG_CreateTestFile(void)
 	return status;
 }
 
-static LogStatus_t LOG_GetSpaceUsage(uint64_t* pFreeBytes, uint64_t* pUsedBytes)
+static LogStatus_t LOG_GetSpaceUsage(uint64_t* pFreeBytes,
+                                     uint64_t* pUsedBytes,
+                                     uint64_t* pClusterSizeBytes)
 {
 	FRESULT result;
 	DWORD freeClusters;
@@ -99,7 +102,8 @@ static LogStatus_t LOG_GetSpaceUsage(uint64_t* pFreeBytes, uint64_t* pUsedBytes)
 	DWORD totalClusters;
 	uint64_t clusterSizeBytes;
 
-	if ((pFreeBytes == NULL) && (pUsedBytes == NULL))
+	if ((pFreeBytes == NULL) && (pUsedBytes == NULL) &&
+	    (pClusterSizeBytes == NULL))
 	{
 		return LOG_INVALID_ARGUMENT;
 	}
@@ -143,6 +147,10 @@ static LogStatus_t LOG_GetSpaceUsage(uint64_t* pFreeBytes, uint64_t* pUsedBytes)
 	{
 		*pUsedBytes = (uint64_t)(totalClusters - freeClusters) * clusterSizeBytes;
 	}
+	if (pClusterSizeBytes != NULL)
+	{
+		*pClusterSizeBytes = clusterSizeBytes;
+	}
 
 	return LOG_OK;
 }
@@ -158,7 +166,7 @@ LogStatus_t LOG_ReportFreeSpace(uint32_t* pBytes)
 		return LOG_INVALID_ARGUMENT;
 	}
 
-	status = LOG_GetSpaceUsage(&freeBytes, NULL);
+	status = LOG_GetSpaceUsage(&freeBytes, NULL, NULL);
 	if (status != LOG_OK)
 	{
 		return status;
@@ -183,7 +191,7 @@ LogStatus_t LOG_ReportUsedSpace(uint32_t* pBytes)
 		return LOG_INVALID_ARGUMENT;
 	}
 
-	status = LOG_GetSpaceUsage(NULL, &usedBytes);
+	status = LOG_GetSpaceUsage(NULL, &usedBytes, NULL);
 	if (status != LOG_OK)
 	{
 		return status;
@@ -581,33 +589,41 @@ static LogStatus_t LOG_DeleteOldestMonthlyLog(uint16_t targetYear, uint8_t targe
 	return (result == FR_OK) ? LOG_OK : LOG_MapFatFsResult(result);
 }
 
-static LogStatus_t LOG_IsStorageFull(const char* pPath, uint8_t* pIsFull)
+static LogStatus_t LOG_EnsureFreeSpace(uint16_t targetYear, uint8_t targetMonth)
 {
-	FILINFO fileInfo;
-	FRESULT result;
-	LogStatus_t status;
+	uint16_t deletedFiles = 0U;
 	uint64_t freeBytes;
+	uint64_t clusterSizeBytes;
+	uint64_t requiredFreeBytes;
+	LogStatus_t status;
 
-	result = f_stat((const TCHAR *)pPath, &fileInfo);
-	if ((result == FR_OK) &&
-	    ((fileInfo.fattrib & (AM_RDO | AM_DIR)) != 0U))
+	for (;;)
 	{
-		*pIsFull = 0U;
-		return LOG_ERROR;
-	}
-	if ((result != FR_OK) && (result != FR_NO_FILE))
-	{
-		return LOG_MapFatFsResult(result);
-	}
+		status = LOG_GetSpaceUsage(&freeBytes, NULL, &clusterSizeBytes);
+		if (status != LOG_OK)
+		{
+			return status;
+		}
 
-	status = LOG_GetSpaceUsage(&freeBytes, NULL);
-	if (status != LOG_OK)
-	{
-		return status;
-	}
+		/* Preserve the configured reserve after a possible file and directory cluster allocation. */
+		requiredFreeBytes = (uint64_t)LOG_MIN_FREE_SPACE_ON_CARD +
+		                    (LOG_WRITE_ALLOCATION_RESERVE_CLUSTERS * clusterSizeBytes);
+		if (freeBytes >= requiredFreeBytes)
+		{
+			return LOG_OK;
+		}
+		if (deletedFiles >= LOG_MAX_MONTHLY_LOG_FILES)
+		{
+			return LOG_ERROR;
+		}
 
-	*pIsFull = (freeBytes == 0U) ? 1U : 0U;
-	return LOG_OK;
+		status = LOG_DeleteOldestMonthlyLog(targetYear, targetMonth);
+		if (status != LOG_OK)
+		{
+			return status;
+		}
+		++deletedFiles;
+	}
 }
 
 static LogStatus_t LOG_WriteEntry(const char* pPath,
@@ -615,80 +631,46 @@ static LogStatus_t LOG_WriteEntry(const char* pPath,
                                  uint8_t month,
                                  const LOG_ENTRY* pEntry)
 {
-	uint16_t deletedFiles = 0U;
+	FIL file;
+	FRESULT result;
+	FRESULT rollbackResult;
+	FRESULT closeResult;
+	FSIZE_t originalSize;
+	UINT bytesWritten = 0U;
+	LogStatus_t status;
 
-	for (;;)
+	status = LOG_EnsureFreeSpace(year, month);
+	if (status != LOG_OK)
 	{
-		FIL file;
-		FRESULT result;
-		FRESULT rollbackResult;
-		FRESULT closeResult;
-		FSIZE_t originalSize;
-		UINT bytesWritten = 0U;
-		uint8_t isFull;
-		LogStatus_t status;
-
-		result = f_open(&file, (const TCHAR *)pPath, FA_OPEN_APPEND | FA_WRITE);
-		if (result == FR_DENIED)
-		{
-			status = LOG_IsStorageFull(pPath, &isFull);
-			if (status != LOG_OK)
-			{
-				return status;
-			}
-			if (!isFull || (deletedFiles >= LOG_MAX_MONTHLY_LOG_FILES))
-			{
-				return LOG_ERROR;
-			}
-			status = LOG_DeleteOldestMonthlyLog(year, month);
-			if (status != LOG_OK)
-			{
-				return status;
-			}
-			++deletedFiles;
-			continue;
-		}
-		if (result != FR_OK)
-		{
-			return LOG_MapFatFsResult(result);
-		}
-
-		originalSize = f_size(&file);
-		result = f_write(&file, pEntry, (UINT)sizeof(*pEntry), &bytesWritten);
-		if ((result == FR_OK) && (bytesWritten == sizeof(*pEntry)))
-		{
-			result = f_close(&file);
-			return (result == FR_OK) ? LOG_OK : LOG_MapFatFsResult(result);
-		}
-
-		isFull = ((result == FR_DENIED) ||
-		          ((result == FR_OK) && (bytesWritten != sizeof(*pEntry)))) ? 1U : 0U;
-		rollbackResult = f_lseek(&file, originalSize);
-		if (rollbackResult == FR_OK)
-		{
-			rollbackResult = f_truncate(&file);
-		}
-		closeResult = f_close(&file);
-		if ((rollbackResult != FR_OK) || (closeResult != FR_OK))
-		{
-			return LOG_ERROR;
-		}
-		if (!isFull)
-		{
-			return LOG_MapFatFsResult(result);
-		}
-		if (deletedFiles >= LOG_MAX_MONTHLY_LOG_FILES)
-		{
-			return LOG_ERROR;
-		}
-
-		status = LOG_DeleteOldestMonthlyLog(year, month);
-		if (status != LOG_OK)
-		{
-			return status;
-		}
-		++deletedFiles;
+		return status;
 	}
+
+	result = f_open(&file, (const TCHAR *)pPath, FA_OPEN_APPEND | FA_WRITE);
+	if (result != FR_OK)
+	{
+		return LOG_MapFatFsResult(result);
+	}
+
+	originalSize = f_size(&file);
+	result = f_write(&file, pEntry, (UINT)sizeof(*pEntry), &bytesWritten);
+	if ((result == FR_OK) && (bytesWritten == sizeof(*pEntry)))
+	{
+		result = f_close(&file);
+		return (result == FR_OK) ? LOG_OK : LOG_MapFatFsResult(result);
+	}
+
+	rollbackResult = f_lseek(&file, originalSize);
+	if (rollbackResult == FR_OK)
+	{
+		rollbackResult = f_truncate(&file);
+	}
+	closeResult = f_close(&file);
+	if ((rollbackResult != FR_OK) || (closeResult != FR_OK))
+	{
+		return LOG_ERROR;
+	}
+
+	return (result == FR_OK) ? LOG_ERROR : LOG_MapFatFsResult(result);
 }
 
 LogStatus_t LOG_SaveMeasurement(WEATHER_MEASUREMENT* pMeasurement)

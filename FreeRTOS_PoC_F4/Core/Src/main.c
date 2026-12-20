@@ -88,6 +88,20 @@ const osThreadAttr_t loggerTask_attributes = {
   .stack_size = 512 * 4,
   .priority = (osPriority_t) osPriorityLow,
 };
+/* Definitions for measurementTask */
+osThreadId_t measurementTaskHandle;
+const osThreadAttr_t measurementTask_attributes = {
+  .name = "measurementTask",
+  .stack_size = 256 * 4,
+  .priority = (osPriority_t) osPriorityLow2,
+};
+/* Definitions for displayTask */
+osThreadId_t displayTaskHandle;
+const osThreadAttr_t displayTask_attributes = {
+  .name = "displayTask",
+  .stack_size = 256 * 4,
+  .priority = (osPriority_t) osPriorityLow1,
+};
 /* Definitions for screenPosMutex */
 osMutexId_t screenPosMutexHandle;
 const osMutexAttr_t screenPosMutex_attributes = {
@@ -111,6 +125,8 @@ static void MX_RNG_Init(void);
 void StartDefaultTask(void *argument);
 void StartUsbTask(void *argument);
 void StartLoggerTask(void *argument);
+void StartMeasuremenrTask(void *argument);
+void StartDisplayTask(void *argument);
 
 /* USER CODE BEGIN PFP */
 
@@ -216,6 +232,12 @@ int main(void)
 
   /* creation of loggerTask */
   loggerTaskHandle = osThreadNew(StartLoggerTask, NULL, &loggerTask_attributes);
+
+  /* creation of measurementTask */
+  measurementTaskHandle = osThreadNew(StartMeasuremenrTask, NULL, &measurementTask_attributes);
+
+  /* creation of displayTask */
+  displayTaskHandle = osThreadNew(StartDisplayTask, NULL, &displayTask_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -493,7 +515,7 @@ static void MX_DMA_Init(void)
   HAL_NVIC_SetPriority(DMA2_Stream3_IRQn, 5, 0);
   HAL_NVIC_EnableIRQ(DMA2_Stream3_IRQn);
   /* DMA2_Stream5_IRQn interrupt configuration */
-  HAL_NVIC_SetPriority(DMA2_Stream5_IRQn, 0, 0);
+  HAL_NVIC_SetPriority(DMA2_Stream5_IRQn, 5, 0);
   HAL_NVIC_EnableIRQ(DMA2_Stream5_IRQn);
   /* DMA2_Stream6_IRQn interrupt configuration */
   HAL_NVIC_SetPriority(DMA2_Stream6_IRQn, 5, 0);
@@ -714,6 +736,42 @@ void StartLoggerTask(void *argument)
   /* USER CODE BEGIN StartLoggerTask */
   LoggerTask_Run(argument);
   /* USER CODE END StartLoggerTask */
+}
+
+/* USER CODE BEGIN Header_StartMeasuremenrTask */
+/**
+* @brief Function implementing the measurementTask thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_StartMeasuremenrTask */
+void StartMeasuremenrTask(void *argument)
+{
+  /* USER CODE BEGIN StartMeasuremenrTask */
+  /* Infinite loop */
+  for(;;)
+  {
+    osDelay(1);
+  }
+  /* USER CODE END StartMeasuremenrTask */
+}
+
+/* USER CODE BEGIN Header_StartDisplayTask */
+/**
+* @brief Function implementing the displayTask thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_StartDisplayTask */
+void StartDisplayTask(void *argument)
+{
+  /* USER CODE BEGIN StartDisplayTask */
+  /* Infinite loop */
+  for(;;)
+  {
+    osDelay(1);
+  }
+  /* USER CODE END StartDisplayTask */
 }
 
 /**
