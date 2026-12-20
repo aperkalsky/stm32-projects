@@ -6,6 +6,7 @@
 #include <string.h>
 #include "flash.h"
 #include "sd.h"
+#include "weather.h"
 
 extern CRC_HandleTypeDef hcrc;
 extern USBD_HandleTypeDef hUsbDeviceFS;
@@ -266,6 +267,30 @@ void OnCmdTest2(uint16_t seq)
 			0);
 }
 
+static void OnCmdGetWeather(uint16_t seq, uint8_t *payload)
+{
+	GET_WEATHER_OUT* pOut = (GET_WEATHER_OUT*)txPayload;
+
+	if(WEATHER_GetTemperatureAndHumidity(&pOut->temperature, &pOut->humidity) && WEATHER_GetPressure(&pOut->pressure))
+	{
+		SendResponse(
+				CMD_GET_WEATHER,
+				seq,
+				TLV_STAT_OK,
+				txPayload,
+				sizeof(GET_WEATHER_OUT));
+	}
+	else
+	{
+		SendResponse(
+				CMD_GET_WEATHER,
+				seq,
+				TLV_STAT_FAILURE,
+				NULL,
+				0);
+	}
+}
+
 void OnCmdGetTimeDate(uint16_t seq)
 {
   RTC_TimeTypeDef sTime = {0};
@@ -396,6 +421,10 @@ static void HandlePacket(
 
 	case CMD_TEST_2:
 		OnCmdTest2(seq);
+		break;
+
+	case CMD_GET_WEATHER:
+		OnCmdGetWeather(seq, payload);
 		break;
 
 	case CMD_GET_TIME_DATE:

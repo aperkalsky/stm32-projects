@@ -51,6 +51,13 @@ typedef struct{
 	uint8_t data[FLASH_PAGE_SIZE];
 } WRITE_FLASH_IN;
 
+typedef struct
+{
+	float temperature;
+	float humidity;
+	float pressure;
+} GET_WEATHER_OUT;
+
 typedef struct{
   uint8_t Hours;            /*!< Specifies the RTC Time Hour.
                                  This parameter must be a number between Min_Data = 0 and Max_Data = 12 if the RTC_HourFormat_12 is selected
