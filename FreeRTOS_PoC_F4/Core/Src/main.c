@@ -81,7 +81,7 @@ const osThreadAttr_t defaultTask_attributes = {
 osThreadId_t usbTaskHandle;
 const osThreadAttr_t usbTask_attributes = {
   .name = "usbTask",
-  .stack_size = 196 * 4,
+  .stack_size = 1024 * 4,
   .priority = (osPriority_t) osPriorityNormal1,
 };
 /* Definitions for loggerTask */

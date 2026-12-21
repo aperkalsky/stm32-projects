@@ -774,10 +774,14 @@ LogStatus_t LOG_ReadFile(char* fileName, uint8_t* pData, uint32_t offset, uint16
 		result = f_read(&file, pData, (UINT)size, &bytesRead);
 		if (result != FR_OK)
 		{
+			RTT_printf(0, "FatFs f_read failed: result=%d, requested=%u, read=%u\r\n",
+			           (int)result, (unsigned int)size, (unsigned int)bytesRead);
 			status = LOG_MapFatFsResult(result);
 		}
 		else if (bytesRead != size)
 		{
+			RTT_printf(0, "FatFs f_read short read: requested=%u, read=%u\r\n",
+			           (unsigned int)size, (unsigned int)bytesRead);
 			status = LOG_ERROR;
 		}
 	}
