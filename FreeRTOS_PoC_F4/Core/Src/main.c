@@ -34,6 +34,7 @@
 #include "logger.h"
 #include "measurement.h"
 #include "weather.h"
+#include "display.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -202,10 +203,7 @@ int main(void)
   	RTT_puts(0, "Weather sensors init failed\r\n");
   }
 
-  lcdInit();
-  lcdBacklightOn();
-  lcdFillRGB(COLOR_WHITE);
-
+  DISPLAY_Init();
   /* USER CODE END 2 */
 
   /* Init scheduler */
