@@ -26,4 +26,18 @@ void DISPLAY_Init()
 	lcdSetTextColor(COLOR_BLACK, COLOR_WHITE);
 	lcdPrintf("DD-MM-YYYY HH:MM:SS");
 
+	lcdSetCursor(2, 30);
+	lcdSetTextColor(COLOR_BLACK, COLOR_WHITE);
+	lcdPrintf("Temperature 20.24 C");
+
+	lcdSetCursor(2, 120);
+	lcdSetTextColor(COLOR_BLACK, COLOR_WHITE);
+	lcdPrintf("Humidity 45.34 %");
+
+	lcdSetCursor(2, 220);
+	lcdSetTextColor(COLOR_BLACK, COLOR_WHITE);
+	lcdPrintf("Pressure 890.23 hPa");
+
+	lcdDrawHLine(0, 240, 318, COLOR_GREEN);
+	lcdDrawHLine(0, 240, 290, COLOR_GREEN);
 }
