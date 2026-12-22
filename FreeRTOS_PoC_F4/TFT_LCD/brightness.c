@@ -25,7 +25,7 @@ void lcdSetBrightness(uint8_t percents)
 
     uint32_t pulse = ((arr + 1U) * percents) / 100U;
 
-    __HAL_TIM_SET_COMPARE(&htim13	,
+    __HAL_TIM_SET_COMPARE(&htim13,
                           LCD_PWM_CHANNEL,
                           pulse);
 }

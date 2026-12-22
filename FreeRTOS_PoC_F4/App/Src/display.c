@@ -11,11 +11,19 @@ void DISPLAY_Init()
 
   lcdInit();
 
+#ifdef STATIC_BACKLIGHT_CONTROL
   // if backlight control is connected to PB15 (on/off)
   lcdBacklightOn();
-
+#else
   // if backlight control is connected to PA6 (PWM control)
-  lcdSetBrightness(50);
+  lcdSetBrightness(20);
+#endif
 
   lcdFillRGB(COLOR_WHITE);
+
+	lcdSetTextFont(&Font16);
+	lcdSetCursor(14, 2);
+	lcdSetTextColor(COLOR_BLACK, COLOR_WHITE);
+	lcdPrintf("DD-MM-YYYY HH:MM:SS");
+
 }
