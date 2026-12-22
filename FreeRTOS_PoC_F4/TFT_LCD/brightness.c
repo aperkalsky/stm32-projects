@@ -3,6 +3,11 @@
 
 #define LCD_PWM_CHANNEL     TIM_CHANNEL_1
 
+#ifdef STATIC_BACKLIGHT_CONTROL
+#error "If using PWM to control backlight, disable static backlight control"
+#endif
+
+
 extern TIM_HandleTypeDef htim13;
 
 // Set LCD backlight brightness in percents

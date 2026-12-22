@@ -75,8 +75,6 @@ void Error_Handler(void);
 #define LCD_BL_PWM_GPIO_Port GPIOA
 #define SPI1_CS_Pin GPIO_PIN_14
 #define SPI1_CS_GPIO_Port GPIOB
-#define LCD_BL_Pin GPIO_PIN_15
-#define LCD_BL_GPIO_Port GPIOB
 
 /* USER CODE BEGIN Private defines */
 

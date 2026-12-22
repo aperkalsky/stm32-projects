@@ -16,8 +16,15 @@
 #include "image.h"
 #include <stdbool.h>
 
-#define LCD_BL_ON() HAL_GPIO_WritePin(LCD_BL_GPIO_Port, LCD_BL_Pin, GPIO_PIN_SET)
-#define LCD_BL_OFF() HAL_GPIO_WritePin(LCD_BL_GPIO_Port, LCD_BL_Pin, GPIO_PIN_RESET)
+// static BL control is a default, controlled by PB15. I added an option of PWM control via PA6
+// since we cannot use both, disable this functionality when using PWM
+#ifdef STATIC_BACKLIGHT_CONTROL
+	#define LCD_BL_ON() HAL_GPIO_WritePin(LCD_BL_GPIO_Port, LCD_BL_Pin, GPIO_PIN_SET)
+	#define LCD_BL_OFF() HAL_GPIO_WritePin(LCD_BL_GPIO_Port, LCD_BL_Pin, GPIO_PIN_RESET)
+#else
+	#define LCD_BL_ON() do { } while (0)
+	#define LCD_BL_OFF() do { } while (0)
+#endif
 
 #define LCD_BASE0        		((uint32_t)0x6C000000)
 #define LCD_BASE1        		((uint32_t)0x6C000080)
