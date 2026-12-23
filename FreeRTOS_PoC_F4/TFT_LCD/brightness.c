@@ -29,3 +29,9 @@ void lcdSetBrightness(uint8_t percents)
                           LCD_PWM_CHANNEL,
                           pulse);
 }
+
+// returns proposed LCD lightness value according to the light sensor
+uint8_t getBrightnessPercentsFromLightSensor()
+{
+	return 0;
+}

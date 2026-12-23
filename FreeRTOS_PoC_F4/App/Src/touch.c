@@ -57,7 +57,7 @@ void TouchTask_Run(void *argument)
 			continue;
 		}
 
-		lcdSetBrightness(20U);
+		lcdSetBrightness(LCD_BRIGHTNESS_PERCENTS_DEFAULT);
 
 		for (;;)
 		{
