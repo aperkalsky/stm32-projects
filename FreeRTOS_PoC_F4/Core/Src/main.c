@@ -108,6 +108,13 @@ const osThreadAttr_t displayTask_attributes = {
   .stack_size = 256 * 4,
   .priority = (osPriority_t) osPriorityLow1,
 };
+/* Definitions for touchTask */
+osThreadId_t touchTaskHandle;
+const osThreadAttr_t touchTask_attributes = {
+  .name = "touchTask",
+  .stack_size = 128 * 4,
+  .priority = (osPriority_t) osPriorityLow,
+};
 /* Definitions for screenPosMutex */
 osMutexId_t screenPosMutexHandle;
 const osMutexAttr_t screenPosMutex_attributes = {
@@ -134,6 +141,7 @@ void StartUsbTask(void *argument);
 void StartLoggerTask(void *argument);
 void StartMeasurementTask(void *argument);
 void StartDisplayTask(void *argument);
+void StartTask06(void *argument);
 
 /* USER CODE BEGIN PFP */
 
@@ -254,6 +262,9 @@ int main(void)
 
   /* creation of displayTask */
   displayTaskHandle = osThreadNew(StartDisplayTask, NULL, &displayTask_attributes);
+
+  /* creation of touchTask */
+  touchTaskHandle = osThreadNew(StartTask06, NULL, &touchTask_attributes);
 
   /* USER CODE BEGIN RTOS_THREADS */
   /* add threads, ... */
@@ -829,6 +840,24 @@ void StartDisplayTask(void *argument)
   /* USER CODE BEGIN StartDisplayTask */
   DisplayTask_Run(argument);
   /* USER CODE END StartDisplayTask */
+}
+
+/* USER CODE BEGIN Header_StartTask06 */
+/**
+* @brief Function implementing the touchTask thread.
+* @param argument: Not used
+* @retval None
+*/
+/* USER CODE END Header_StartTask06 */
+void StartTask06(void *argument)
+{
+  /* USER CODE BEGIN StartTask06 */
+  /* Infinite loop */
+  for(;;)
+  {
+    osDelay(1);
+  }
+  /* USER CODE END StartTask06 */
 }
 
 /**
