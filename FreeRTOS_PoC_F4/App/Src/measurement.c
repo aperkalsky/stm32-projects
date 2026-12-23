@@ -36,7 +36,7 @@ static bool Measurement_ReadTimestamp(WEATHER_MEASUREMENT* pMeasurement)
 	if ((HAL_RTC_GetTime(&hrtc, &time, RTC_FORMAT_BCD) != HAL_OK) ||
 	    (HAL_RTC_GetDate(&hrtc, &date, RTC_FORMAT_BCD) != HAL_OK))
 	{
-		RTT_puts(0, "Measurement: RTC read failed\r\n");
+//		RTT_puts(0, "Measurement: RTC read failed\r\n");
 		return false;
 	}
 
