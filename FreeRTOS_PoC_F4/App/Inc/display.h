@@ -5,7 +5,7 @@
 
 #include "logger.h"
 
-#define DISPLAY_INPUT_QUEUE_SIZE	5U
+#define DISPLAY_INPUT_QUEUE_SIZE	2U
 
 void DISPLAY_Init();
 bool DISPLAY_QueueInit(void);

@@ -5,11 +5,8 @@
 #include "measurement.h"
 
 #define FILE_NAME_8_3_BUF_SIZE	14
-#define LOG_INPUT_QUEUE_SIZE	5U
+#define LOG_INPUT_QUEUE_SIZE	2U
 #define LOG_MIN_FREE_SPACE_ON_CARD	(512U * 5U)
-#ifndef LOG_QUEUE_POLLING_PERIOD_SEC
-#define LOG_QUEUE_POLLING_PERIOD_SEC	MEASUREMENT_PERIOD_SEC
-#endif
 
 // Return statuses
 typedef enum{

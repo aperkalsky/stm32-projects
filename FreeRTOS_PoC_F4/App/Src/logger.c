@@ -13,6 +13,7 @@
 
 static uint8_t loggerInitialized;
 static osMessageQueueId_t loggerInputQueue;
+static osSemaphoreId_t loggerInputSemaphore;
 
 LogStatus_t LOG_QueueInit(void)
 {
@@ -22,6 +23,14 @@ LogStatus_t LOG_QueueInit(void)
 		                                     (uint32_t)sizeof(WEATHER_MEASUREMENT),
 		                                     NULL);
 		if (loggerInputQueue == NULL)
+		{
+			return LOG_ERROR;
+		}
+	}
+	if (loggerInputSemaphore == NULL)
+	{
+		loggerInputSemaphore = osSemaphoreNew(LOG_INPUT_QUEUE_SIZE, 0U, NULL);
+		if (loggerInputSemaphore == NULL)
 		{
 			return LOG_ERROR;
 		}
@@ -353,22 +362,26 @@ LogStatus_t LOG_QueueMeasurement(const WEATHER_MEASUREMENT* pMeasurement)
 	{
 		return LOG_INVALID_ARGUMENT;
 	}
-	if (loggerInputQueue == NULL)
+	if ((loggerInputQueue == NULL) || (loggerInputSemaphore == NULL))
 	{
 		return LOG_ERROR;
 	}
 
 	result = osMessageQueuePut(loggerInputQueue, pMeasurement, 0U, 0U);
-	if (result == osOK)
+	if (result != osOK)
 	{
-		return LOG_OK;
-	}
-	if ((result == osErrorResource) || (result == osErrorTimeout))
-	{
-		return LOG_TIMEOUT;
+		return ((result == osErrorResource) || (result == osErrorTimeout))
+			? LOG_TIMEOUT : LOG_ERROR;
 	}
 
-	return LOG_ERROR;
+	result = osSemaphoreRelease(loggerInputSemaphore);
+	if (result != osOK)
+	{
+		RTT_printf(0, "Logger semaphore release failed: %d\r\n", (int)result);
+		return LOG_ERROR;
+	}
+
+	return LOG_OK;
 }
 
 static uint8_t LOG_DecodeBcd(uint8_t bcdValue, uint8_t maxValue, uint8_t* pValue)
@@ -798,7 +811,6 @@ LogStatus_t LOG_ReadFile(char* fileName, uint8_t* pData, uint32_t offset, uint16
 void LoggerTask_Run(void *argument)
 {
 	WEATHER_MEASUREMENT measurement;
-	uint32_t pollingTicks = LOG_QUEUE_POLLING_PERIOD_SEC * osKernelGetTickFreq();
 	LogStatus_t status;
 	osStatus_t queueStatus;
 
@@ -813,31 +825,30 @@ void LoggerTask_Run(void *argument)
 		}
 
 		RTT_printf(0, "Logger initialization failed: %d\r\n", (int)status);
-		(void)osDelay(pollingTicks);
+		(void)osDelay(osKernelGetTickFreq());
 	}
 
 	for (;;)
 	{
-		for (;;)
+		queueStatus = osSemaphoreAcquire(loggerInputSemaphore, osWaitForever);
+		if (queueStatus != osOK)
 		{
-			queueStatus = osMessageQueueGet(loggerInputQueue, &measurement, NULL, 0U);
-			if (queueStatus == osErrorResource)
-			{
-				break;
-			}
-			if (queueStatus != osOK)
-			{
-				RTT_printf(0, "Logger queue read failed: %d\r\n", (int)queueStatus);
-				break;
-			}
-
-			status = LOG_SaveMeasurement(&measurement);
-			if (status != LOG_OK)
-			{
-				RTT_printf(0, "Measurement logging failed: %d\r\n", (int)status);
-			}
+			RTT_printf(0, "Logger semaphore wait failed: %d\r\n", (int)queueStatus);
+			(void)osDelay(1U);
+			continue;
 		}
 
-		(void)osDelay(pollingTicks);
+		queueStatus = osMessageQueueGet(loggerInputQueue, &measurement, NULL, 0U);
+		if (queueStatus != osOK)
+		{
+			RTT_printf(0, "Logger queue read failed: %d\r\n", (int)queueStatus);
+			continue;
+		}
+
+		status = LOG_SaveMeasurement(&measurement);
+		if (status != LOG_OK)
+		{
+			RTT_printf(0, "Measurement logging failed: %d\r\n", (int)status);
+		}
 	}
 }
