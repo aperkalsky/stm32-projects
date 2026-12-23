@@ -8,7 +8,7 @@
 #include <stdint.h>
 #include <string.h>
 
-#define MAX_CHARS_IN_LCD_LINE	21U
+#define MAX_CHARS_IN_LCD_LINE	20U
 #define DISPLAY_GRAPH_WIDTH	240U
 #define DISPLAY_GRAPH_HEIGHT	80U
 
@@ -302,31 +302,33 @@ static void DISPLAY_UpdateGraph(uint16_t* pGraph,
 		isOutOfRange = 1U;
 	}
 
-	for (x = 0U; x < *pGraphCount; ++x)
+	for (x = DISPLAY_GRAPH_WIDTH - *pGraphCount;
+	     x < DISPLAY_GRAPH_WIDTH; ++x)
 	{
 		lcdDrawPixel(x, pGraph[x], COLOR_NAVY);
 	}
 
-	/* x=0 is newest; shifting toward larger x moves older samples right. */
-	for (x = DISPLAY_GRAPH_WIDTH - 1U; x > 0U; --x)
+	/* x=239 is newest; shifting toward smaller x moves older samples left. */
+	for (x = 0U; x < DISPLAY_GRAPH_WIDTH - 1U; ++x)
 	{
-		pGraph[x] = pGraph[x - 1U];
-		pOutOfRange[x] = pOutOfRange[x - 1U];
+		pGraph[x] = pGraph[x + 1U];
+		pOutOfRange[x] = pOutOfRange[x + 1U];
 	}
 
 	verticalOffset = ((uint64_t)(maxValue - boundedValue) *
 	                  (DISPLAY_GRAPH_HEIGHT - 1U)) /
 	                 (maxValue - minValue);
 	y = (uint16_t)(top + verticalOffset);
-	pGraph[0] = y;
-	pOutOfRange[0] = isOutOfRange;
+	pGraph[DISPLAY_GRAPH_WIDTH - 1U] = y;
+	pOutOfRange[DISPLAY_GRAPH_WIDTH - 1U] = isOutOfRange;
 
 	if (*pGraphCount < DISPLAY_GRAPH_WIDTH)
 	{
 		++(*pGraphCount);
 	}
 
-	for (x = 0U; x < *pGraphCount; ++x)
+	for (x = DISPLAY_GRAPH_WIDTH - *pGraphCount;
+	     x < DISPLAY_GRAPH_WIDTH; ++x)
 	{
 		lcdDrawPixel(x, pGraph[x],
 		             pOutOfRange[x] ? COLOR_RED : COLOR_WHITE);
