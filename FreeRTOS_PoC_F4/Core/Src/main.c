@@ -36,6 +36,7 @@
 #include "weather.h"
 #include "display.h"
 #include "touch.h"
+#include "brightness.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -224,6 +225,12 @@ int main(void)
 
   /* Init scheduler */
   osKernelInitialize();
+  if (!TOUCH_Init())
+  {
+    RTT_puts(0, "Touch activation semaphore creation failed\r\n");
+    Error_Handler();
+  }
+
   /* Create the mutex(es) */
   /* creation of screenPosMutex */
   screenPosMutexHandle = osMutexNew(&screenPosMutex_attributes);
@@ -845,6 +852,9 @@ void StartDefaultTask(void *argument)
   /* Infinite loop */
   for(;;)
   {
+    uint8_t brightnessPercent = getBrightnessPercentsFromLightSensor();
+    RTT_printf(0, "Light sensor brightness: %u%%\r\n",
+               (unsigned int)brightnessPercent);
     HAL_GPIO_WritePin(GPIOF, LED_0_Pin, ledState);
   	vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(1000));
   	ledState = (ledState == GPIO_PIN_RESET)?GPIO_PIN_SET:GPIO_PIN_RESET;

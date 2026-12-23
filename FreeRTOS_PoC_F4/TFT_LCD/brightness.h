@@ -6,6 +6,6 @@
 #define LCD_BRIGHTNESS_PERCENTS_DEFAULT 20U
 
 void lcdSetBrightness(uint8_t percents);
-uint8_t getBrightnessPercentsFromLightSensor();
+uint8_t getBrightnessPercentsFromLightSensor(void);
 
 #endif
