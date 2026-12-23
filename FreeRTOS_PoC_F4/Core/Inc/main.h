@@ -59,6 +59,9 @@ void Error_Handler(void);
 /* USER CODE END EFP */
 
 /* Private defines -----------------------------------------------------------*/
+#define TOUCH_INT_Pin GPIO_PIN_2
+#define TOUCH_INT_GPIO_Port GPIOF
+#define TOUCH_INT_EXTI_IRQn EXTI2_IRQn
 #define LED_0_Pin GPIO_PIN_9
 #define LED_0_GPIO_Port GPIOF
 #define LED_1_Pin GPIO_PIN_10
