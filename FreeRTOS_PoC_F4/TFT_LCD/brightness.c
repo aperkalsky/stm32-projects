@@ -58,7 +58,7 @@ uint8_t getBrightnessPercentsFromLightSensor(void)
 	if (status != HAL_OK)
 	{
 		RTT_printf(0, "Light sensor read failed: %d\r\n", (int)status);
-		return LCD_BRIGHTNESS_PERCENTS_MIN;
+		return LCD_BRIGHTNESS_PERCENTS_DEFAULT;
 	}
 
 	if (lightSensorValue > LIGHT_SENSOR_ADC_MAX)

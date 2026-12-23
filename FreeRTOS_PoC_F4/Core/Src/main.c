@@ -852,9 +852,8 @@ void StartDefaultTask(void *argument)
   /* Infinite loop */
   for(;;)
   {
-    uint8_t brightnessPercent = getBrightnessPercentsFromLightSensor();
-    RTT_printf(0, "Light sensor brightness: %u%%\r\n",
-               (unsigned int)brightnessPercent);
+//    uint8_t brightnessPercent = getBrightnessPercentsFromLightSensor();
+//    RTT_printf(0, "Light sensor brightness: %u%%\r\n",(unsigned int)brightnessPercent);
     HAL_GPIO_WritePin(GPIOF, LED_0_Pin, ledState);
   	vTaskDelayUntil(&lastWakeTime, pdMS_TO_TICKS(1000));
   	ledState = (ledState == GPIO_PIN_RESET)?GPIO_PIN_SET:GPIO_PIN_RESET;
