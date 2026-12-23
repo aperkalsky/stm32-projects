@@ -71,7 +71,7 @@ void DISPLAY_Init()
   lcdBacklightOn();
 #else
   // if backlight control is connected to PA6 (PWM control)
-  lcdSetBrightness(20);
+  lcdSetBrightness(0);
 #endif
 
   lcdFillRGB(COLOR_WHITE);

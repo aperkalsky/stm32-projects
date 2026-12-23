@@ -35,6 +35,7 @@
 #include "measurement.h"
 #include "weather.h"
 #include "display.h"
+#include "touch.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -215,11 +216,20 @@ int main(void)
   	RTT_puts(0, "Weather sensors init failed\r\n");
   }
 
-  DISPLAY_Init();
   /* USER CODE END 2 */
 
   /* Init scheduler */
   osKernelInitialize();
+  if (!TOUCH_Init())
+  {
+    RTT_puts(0, "Touch activation semaphore creation failed\r\n");
+  }
+  DISPLAY_Init();
+  if (!TOUCH_Activate())
+  {
+    RTT_puts(0, "Initial touch activation failed\r\n");
+  }
+
   /* Create the mutex(es) */
   /* creation of screenPosMutex */
   screenPosMutexHandle = osMutexNew(&screenPosMutex_attributes);
@@ -862,11 +872,7 @@ void StartDisplayTask(void *argument)
 void StartTask06(void *argument)
 {
   /* USER CODE BEGIN StartTask06 */
-  /* Infinite loop */
-  for(;;)
-  {
-    osDelay(1);
-  }
+  TouchTask_Run(argument);
   /* USER CODE END StartTask06 */
 }
 
