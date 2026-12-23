@@ -233,6 +233,10 @@ int main(void)
   {
     RTT_printf(0, "Logger queue creation failed\r\n");
   }
+  if (!DISPLAY_QueueInit())
+  {
+    RTT_printf(0, "Display queue creation failed\r\n");
+  }
   /* USER CODE END RTOS_QUEUES */
 
   /* Create the thread(s) */
@@ -823,11 +827,7 @@ void StartMeasurementTask(void *argument)
 void StartDisplayTask(void *argument)
 {
   /* USER CODE BEGIN StartDisplayTask */
-  /* Infinite loop */
-  for(;;)
-  {
-    osDelay(1);
-  }
+  DisplayTask_Run(argument);
   /* USER CODE END StartDisplayTask */
 }
 

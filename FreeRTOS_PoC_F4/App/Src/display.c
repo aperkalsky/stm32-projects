@@ -1,7 +1,8 @@
 #include "display.h"
 #include "ili9341.h"
 #include "brightness.h"
-#include "logger.h"
+#include "cmsis_os.h"
+#include "my_rtt.h"
 
 #include <stdio.h>
 #include <stdint.h>
@@ -11,6 +12,10 @@
 
 extern TIM_HandleTypeDef htim13;
 
+static osMessageQueueId_t displayMeasurementQueue;
+static osSemaphoreId_t displayMeasurementSemaphore;
+
+static void DISPLAY_OnNewMeasurement(WEATHER_MEASUREMENT* pMeasurement);
 static void DISPLAY_PrintTimestamp(WEATHER_MEASUREMENT* pMeasurement);
 static void DISPLAY_PrintTemperature(WEATHER_MEASUREMENT* pMeasurement);
 static void DISPLAY_PrintHumidity(WEATHER_MEASUREMENT* pMeasurement);
@@ -56,6 +61,78 @@ void DISPLAY_Init()
 	// draw pressure measurement area
 	lcdFillRect(0, 240, 239, 80, COLOR_NAVY);
 	DISPLAY_PrintPressure(&emptyMeasurement);
+}
+
+bool DISPLAY_QueueInit(void)
+{
+	if (displayMeasurementQueue == NULL)
+	{
+		displayMeasurementQueue = osMessageQueueNew(
+			DISPLAY_INPUT_QUEUE_SIZE, (uint32_t)sizeof(WEATHER_MEASUREMENT), NULL);
+	}
+	if (displayMeasurementSemaphore == NULL)
+	{
+		displayMeasurementSemaphore = osSemaphoreNew(DISPLAY_INPUT_QUEUE_SIZE, 0U, NULL);
+	}
+
+	return (displayMeasurementQueue != NULL) &&
+	       (displayMeasurementSemaphore != NULL);
+}
+
+bool DISPLAY_QueueMeasurement(const WEATHER_MEASUREMENT* pMeasurement)
+{
+	if ((pMeasurement == NULL) || (displayMeasurementQueue == NULL) ||
+	    (displayMeasurementSemaphore == NULL))
+	{
+		return false;
+	}
+
+	if (osMessageQueuePut(displayMeasurementQueue, pMeasurement, 0U, 0U) != osOK)
+	{
+		return false;
+	}
+	if (osSemaphoreRelease(displayMeasurementSemaphore) != osOK)
+	{
+		RTT_puts(0, "Display measurement semaphore release failed\r\n");
+		return false;
+	}
+
+	return true;
+}
+
+void DisplayTask_Run(void *argument)
+{
+	WEATHER_MEASUREMENT measurement;
+	osStatus_t status;
+
+	(void)argument;
+	if ((displayMeasurementQueue == NULL) ||
+	    (displayMeasurementSemaphore == NULL))
+	{
+		RTT_puts(0, "Display task queues are not initialized\r\n");
+		return;
+	}
+
+	for (;;)
+	{
+		status = osSemaphoreAcquire(displayMeasurementSemaphore, osWaitForever);
+		if (status != osOK)
+		{
+			RTT_printf(0, "Display semaphore wait failed: %d\r\n", (int)status);
+			(void)osDelay(1U);
+			continue;
+		}
+
+		status = osMessageQueueGet(displayMeasurementQueue, &measurement, NULL, 0U);
+		if (status != osOK)
+		{
+			RTT_printf(0, "Display measurement queue read failed: %d\r\n",
+			           (int)status);
+			continue;
+		}
+
+		DISPLAY_OnNewMeasurement(&measurement);
+	}
 }
 
 static void DISPLAY_OnNewMeasurement(WEATHER_MEASUREMENT* pMeasurement)

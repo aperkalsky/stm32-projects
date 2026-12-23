@@ -2,6 +2,7 @@
 
 #include "cmsis_os.h"
 #include "debug_io.h"
+#include "display.h"
 #include "logger.h"
 #include "main.h"
 #include "my_rtt.h"
@@ -58,6 +59,7 @@ static void Measurement_CaptureAndQueue(void)
 	bool temperatureHumidityOk;
 	bool pressureOk;
 	LogStatus_t logStatus;
+	bool displayQueued;
 
 	if (!Measurement_ReadTimestamp(&measurement))
 	{
@@ -106,6 +108,12 @@ static void Measurement_CaptureAndQueue(void)
 	if (logStatus != LOG_OK)
 	{
 		RTT_printf(0, "Measurement: queue insert failed: %d\r\n", (int)logStatus);
+	}
+
+	displayQueued = DISPLAY_QueueMeasurement(&measurement);
+	if (!displayQueued)
+	{
+		RTT_puts(0, "Measurement: display queue insert failed\r\n");
 	}
 }
 
