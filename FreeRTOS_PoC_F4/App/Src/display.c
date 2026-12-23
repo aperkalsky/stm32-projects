@@ -9,17 +9,48 @@
 #include <string.h>
 
 #define MAX_CHARS_IN_LCD_LINE	21U
+#define DISPLAY_GRAPH_WIDTH	240U
+#define DISPLAY_GRAPH_HEIGHT	80U
 
 extern TIM_HandleTypeDef htim13;
 
 static osMessageQueueId_t displayMeasurementQueue;
 static osSemaphoreId_t displayMeasurementSemaphore;
 
+static const uint32_t TEMPERATUREx100_MAX = 4000U;
+static const uint32_t TEMPERATUREx100_MIN = 1500U;
+
+static const uint32_t HUMIDITYx100_MAX = 9000U;
+static const uint32_t HUMIDITYx100_MIN = 1500U;
+
+static const uint32_t PRESSUREx100_MAX = 130000U;
+static const uint32_t PRESSUREx100_MIN = 80000U;
+
+static uint16_t temperatureGraph[DISPLAY_GRAPH_WIDTH];
+static uint16_t humidityGraph[DISPLAY_GRAPH_WIDTH];
+static uint16_t pressureGraph[DISPLAY_GRAPH_WIDTH];
+static uint8_t temperatureOutOfRange[DISPLAY_GRAPH_WIDTH];
+static uint8_t humidityOutOfRange[DISPLAY_GRAPH_WIDTH];
+static uint8_t pressureOutOfRange[DISPLAY_GRAPH_WIDTH];
+static uint16_t temperatureGraphCount;
+static uint16_t humidityGraphCount;
+static uint16_t pressureGraphCount;
+
 static void DISPLAY_OnNewMeasurement(WEATHER_MEASUREMENT* pMeasurement);
 static void DISPLAY_PrintTimestamp(WEATHER_MEASUREMENT* pMeasurement);
 static void DISPLAY_PrintTemperature(WEATHER_MEASUREMENT* pMeasurement);
 static void DISPLAY_PrintHumidity(WEATHER_MEASUREMENT* pMeasurement);
 static void DISPLAY_PrintPressure(WEATHER_MEASUREMENT* pMeasurement);
+static void DISPLAY_DrawTemperature(WEATHER_MEASUREMENT* pMeasurement);
+static void DISPLAY_DrawHumidity(WEATHER_MEASUREMENT* pMeasurement);
+static void DISPLAY_DrawPressure(WEATHER_MEASUREMENT* pMeasurement);
+static void DISPLAY_UpdateGraph(uint16_t* pGraph,
+                                uint8_t* pOutOfRange,
+                                uint16_t* pGraphCount,
+                                uint32_t value,
+                                uint32_t minValue,
+                                uint32_t maxValue,
+                                uint16_t top);
 
 // Draws the initial template on the display
 // Use COLOR_NAVY for dark theme
@@ -143,7 +174,10 @@ static void DISPLAY_OnNewMeasurement(WEATHER_MEASUREMENT* pMeasurement)
 	DISPLAY_PrintHumidity(pMeasurement);
 	DISPLAY_PrintPressure(pMeasurement);
 
-	// TODO: update graphs
+	// update graphs
+	DISPLAY_DrawTemperature(pMeasurement);
+	DISPLAY_DrawHumidity(pMeasurement);
+	DISPLAY_DrawPressure(pMeasurement);
 }
 
 static uint8_t DISPLAY_DecodeBcd(uint8_t value)
@@ -235,4 +269,90 @@ static void DISPLAY_PrintPressure(WEATHER_MEASUREMENT* pMeasurement)
 	lcdSetCursor(2, 222);
 	lcdSetTextColor(COLOR_BLACK, COLOR_WHITE);
 	DISPLAY_PrintFormattedText(text, length);
+}
+
+static void DISPLAY_UpdateGraph(uint16_t* pGraph,
+                                uint8_t* pOutOfRange,
+                                uint16_t* pGraphCount,
+                                uint32_t value,
+                                uint32_t minValue,
+                                uint32_t maxValue,
+                                uint16_t top)
+{
+	uint16_t x;
+	uint32_t boundedValue = value;
+	uint64_t verticalOffset;
+	uint16_t y;
+	uint8_t isOutOfRange = 0U;
+
+	if (minValue >= maxValue)
+	{
+		RTT_puts(0, "Display graph range is invalid\r\n");
+		return;
+	}
+
+	if (value < minValue)
+	{
+		boundedValue = minValue;
+		isOutOfRange = 1U;
+	}
+	else if (value > maxValue)
+	{
+		boundedValue = maxValue;
+		isOutOfRange = 1U;
+	}
+
+	for (x = 0U; x < *pGraphCount; ++x)
+	{
+		lcdDrawPixel(x, pGraph[x], COLOR_NAVY);
+	}
+
+	/* x=0 is newest; shifting toward larger x moves older samples right. */
+	for (x = DISPLAY_GRAPH_WIDTH - 1U; x > 0U; --x)
+	{
+		pGraph[x] = pGraph[x - 1U];
+		pOutOfRange[x] = pOutOfRange[x - 1U];
+	}
+
+	verticalOffset = ((uint64_t)(maxValue - boundedValue) *
+	                  (DISPLAY_GRAPH_HEIGHT - 1U)) /
+	                 (maxValue - minValue);
+	y = (uint16_t)(top + verticalOffset);
+	pGraph[0] = y;
+	pOutOfRange[0] = isOutOfRange;
+
+	if (*pGraphCount < DISPLAY_GRAPH_WIDTH)
+	{
+		++(*pGraphCount);
+	}
+
+	for (x = 0U; x < *pGraphCount; ++x)
+	{
+		lcdDrawPixel(x, pGraph[x],
+		             pOutOfRange[x] ? COLOR_RED : COLOR_WHITE);
+	}
+}
+
+static void DISPLAY_DrawTemperature(WEATHER_MEASUREMENT* pMeasurement)
+{
+	DISPLAY_UpdateGraph(temperatureGraph, temperatureOutOfRange,
+	                    &temperatureGraphCount,
+	                    pMeasurement->temperature_x100,
+	                    TEMPERATUREx100_MIN, TEMPERATUREx100_MAX, 40U);
+}
+
+static void DISPLAY_DrawHumidity(WEATHER_MEASUREMENT* pMeasurement)
+{
+	DISPLAY_UpdateGraph(humidityGraph, humidityOutOfRange,
+	                    &humidityGraphCount,
+	                    pMeasurement->humidity_x100,
+	                    HUMIDITYx100_MIN, HUMIDITYx100_MAX, 140U);
+}
+
+static void DISPLAY_DrawPressure(WEATHER_MEASUREMENT* pMeasurement)
+{
+	DISPLAY_UpdateGraph(pressureGraph, pressureOutOfRange,
+	                    &pressureGraphCount,
+	                    pMeasurement->pressure_x100,
+	                    PRESSUREx100_MIN, PRESSUREx100_MAX, 240U);
 }
