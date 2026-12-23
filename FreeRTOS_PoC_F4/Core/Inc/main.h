@@ -62,6 +62,8 @@ void Error_Handler(void);
 #define TOUCH_INT_Pin GPIO_PIN_2
 #define TOUCH_INT_GPIO_Port GPIOF
 #define TOUCH_INT_EXTI_IRQn EXTI2_IRQn
+#define LIGHT_SENSOR_Pin GPIO_PIN_8
+#define LIGHT_SENSOR_GPIO_Port GPIOF
 #define LED_0_Pin GPIO_PIN_9
 #define LED_0_GPIO_Port GPIOF
 #define LED_1_Pin GPIO_PIN_10
