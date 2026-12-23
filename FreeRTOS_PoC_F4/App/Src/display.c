@@ -3,6 +3,7 @@
 #include "brightness.h"
 #include "cmsis_os.h"
 #include "my_rtt.h"
+#include "touch.h"
 
 #include <stdio.h>
 #include <stdint.h>
@@ -71,7 +72,7 @@ void DISPLAY_Init()
   lcdBacklightOn();
 #else
   // if backlight control is connected to PA6 (PWM control)
-  lcdSetBrightness(0);
+  TOUCH_Activate();
 #endif
 
   lcdFillRGB(COLOR_WHITE);
