@@ -241,6 +241,19 @@ int main(void)
 
   /* USER CODE BEGIN RTOS_SEMAPHORES */
   FlashDriverInit();
+
+  if (!TOUCH_Init())
+  {
+      RTT_puts(0, "Touch activation semaphore creation failed\r\n");
+  }
+
+  DISPLAY_Init();
+
+  if (!TOUCH_Activate())
+  {
+      RTT_puts(0, "Initial touch activation failed\r\n");
+  }
+
   /* USER CODE END RTOS_SEMAPHORES */
 
   /* USER CODE BEGIN RTOS_TIMERS */
