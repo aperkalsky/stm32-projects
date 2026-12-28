@@ -4,8 +4,8 @@
 #include <stdint.h>
 
 #ifndef MEASUREMENT_PERIOD_SEC
-//#define MEASUREMENT_PERIOD_SEC	(5U * 60U)
-#define MEASUREMENT_PERIOD_SEC	5U
+#define MEASUREMENT_PERIOD_SEC	(6U * 60U)	// every 6 min
+//#define MEASUREMENT_PERIOD_SEC	5U
 #endif
 
 void MeasurementTask_Run(void *argument);
