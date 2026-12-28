@@ -125,7 +125,7 @@ bool DISPLAY_QueueMeasurement(const WEATHER_MEASUREMENT* pMeasurement)
 	}
 	if (osSemaphoreRelease(displayMeasurementSemaphore) != osOK)
 	{
-		RTT_puts(0, "Display measurement semaphore release failed\r\n");
+//		RTT_puts(0, "Display measurement semaphore release failed\r\n");
 		return false;
 	}
 
@@ -141,7 +141,7 @@ void DisplayTask_Run(void *argument)
 	if ((displayMeasurementQueue == NULL) ||
 	    (displayMeasurementSemaphore == NULL))
 	{
-		RTT_puts(0, "Display task queues are not initialized\r\n");
+//		RTT_puts(0, "Display task queues are not initialized\r\n");
 		return;
 	}
 
@@ -150,7 +150,7 @@ void DisplayTask_Run(void *argument)
 		status = osSemaphoreAcquire(displayMeasurementSemaphore, osWaitForever);
 		if (status != osOK)
 		{
-			RTT_printf(0, "Display semaphore wait failed: %d\r\n", (int)status);
+//			RTT_printf(0, "Display semaphore wait failed: %d\r\n", (int)status);
 			(void)osDelay(1U);
 			continue;
 		}
@@ -158,8 +158,7 @@ void DisplayTask_Run(void *argument)
 		status = osMessageQueueGet(displayMeasurementQueue, &measurement, NULL, 0U);
 		if (status != osOK)
 		{
-			RTT_printf(0, "Display measurement queue read failed: %d\r\n",
-			           (int)status);
+//			RTT_printf(0, "Display measurement queue read failed: %d\r\n", (int)status);
 			continue;
 		}
 
@@ -288,7 +287,7 @@ static void DISPLAY_UpdateGraph(uint16_t* pGraph,
 
 	if (minValue >= maxValue)
 	{
-		RTT_puts(0, "Display graph range is invalid\r\n");
+//		RTT_puts(0, "Display graph range is invalid\r\n");
 		return;
 	}
 

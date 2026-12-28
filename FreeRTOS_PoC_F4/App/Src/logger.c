@@ -168,7 +168,6 @@ LogStatus_t LOG_ReportFreeSpace(uint32_t* pBytes)
 {
 	LogStatus_t status;
 	uint64_t freeBytes;
-	uint32_t freeSpaceMiB;
 
 	if (pBytes == NULL)
 	{
@@ -181,8 +180,9 @@ LogStatus_t LOG_ReportFreeSpace(uint32_t* pBytes)
 		return status;
 	}
 
-	freeSpaceMiB = (uint32_t)(freeBytes / (1024ULL * 1024ULL));
-	RTT_printf(0, "SD free space: %lu MiB\r\n", (unsigned long)freeSpaceMiB);
+//	uint32_t freeSpaceMiB;
+//	freeSpaceMiB = (uint32_t)(freeBytes / (1024ULL * 1024ULL));
+//	RTT_printf(0, "SD free space: %lu MiB\r\n", (unsigned long)freeSpaceMiB);
 
 	*pBytes = (uint32_t)freeBytes;
 
@@ -193,7 +193,6 @@ LogStatus_t LOG_ReportUsedSpace(uint32_t* pBytes)
 {
 	LogStatus_t status;
 	uint64_t usedBytes;
-	uint32_t usedSpaceMiB;
 
 	if (pBytes == NULL)
 	{
@@ -206,8 +205,9 @@ LogStatus_t LOG_ReportUsedSpace(uint32_t* pBytes)
 		return status;
 	}
 
-	usedSpaceMiB = (uint32_t)(usedBytes / (1024ULL * 1024ULL));
-	RTT_printf(0, "SD used space: %lu MiB\r\n", (unsigned long)usedSpaceMiB);
+//	uint32_t usedSpaceMiB;
+//	usedSpaceMiB = (uint32_t)(usedBytes / (1024ULL * 1024ULL));
+//	RTT_printf(0, "SD used space: %lu MiB\r\n", (unsigned long)usedSpaceMiB);
 
 	*pBytes = (uint32_t)usedBytes;
 
@@ -377,7 +377,7 @@ LogStatus_t LOG_QueueMeasurement(const WEATHER_MEASUREMENT* pMeasurement)
 	result = osSemaphoreRelease(loggerInputSemaphore);
 	if (result != osOK)
 	{
-		RTT_printf(0, "Logger semaphore release failed: %d\r\n", (int)result);
+//		RTT_printf(0, "Logger semaphore release failed: %d\r\n", (int)result);
 		return LOG_ERROR;
 	}
 
@@ -787,14 +787,12 @@ LogStatus_t LOG_ReadFile(char* fileName, uint8_t* pData, uint32_t offset, uint16
 		result = f_read(&file, pData, (UINT)size, &bytesRead);
 		if (result != FR_OK)
 		{
-			RTT_printf(0, "FatFs f_read failed: result=%d, requested=%u, read=%u\r\n",
-			           (int)result, (unsigned int)size, (unsigned int)bytesRead);
+//			RTT_printf(0, "FatFs f_read failed: result=%d, requested=%u, read=%u\r\n", (int)result, (unsigned int)size, (unsigned int)bytesRead);
 			status = LOG_MapFatFsResult(result);
 		}
 		else if (bytesRead != size)
 		{
-			RTT_printf(0, "FatFs f_read short read: requested=%u, read=%u\r\n",
-			           (unsigned int)size, (unsigned int)bytesRead);
+//			RTT_printf(0, "FatFs f_read short read: requested=%u, read=%u\r\n", (unsigned int)size, (unsigned int)bytesRead);
 			status = LOG_ERROR;
 		}
 	}
@@ -824,7 +822,7 @@ void LoggerTask_Run(void *argument)
 			break;
 		}
 
-		RTT_printf(0, "Logger initialization failed: %d\r\n", (int)status);
+//		RTT_printf(0, "Logger initialization failed: %d\r\n", (int)status);
 		(void)osDelay(osKernelGetTickFreq());
 	}
 
@@ -833,7 +831,7 @@ void LoggerTask_Run(void *argument)
 		queueStatus = osSemaphoreAcquire(loggerInputSemaphore, osWaitForever);
 		if (queueStatus != osOK)
 		{
-			RTT_printf(0, "Logger semaphore wait failed: %d\r\n", (int)queueStatus);
+//			RTT_printf(0, "Logger semaphore wait failed: %d\r\n", (int)queueStatus);
 			(void)osDelay(1U);
 			continue;
 		}
@@ -841,14 +839,14 @@ void LoggerTask_Run(void *argument)
 		queueStatus = osMessageQueueGet(loggerInputQueue, &measurement, NULL, 0U);
 		if (queueStatus != osOK)
 		{
-			RTT_printf(0, "Logger queue read failed: %d\r\n", (int)queueStatus);
+//			RTT_printf(0, "Logger queue read failed: %d\r\n", (int)queueStatus);
 			continue;
 		}
 
 		status = LOG_SaveMeasurement(&measurement);
 		if (status != LOG_OK)
 		{
-			RTT_printf(0, "Measurement logging failed: %d\r\n", (int)status);
+//			RTT_printf(0, "Measurement logging failed: %d\r\n", (int)status);
 		}
 	}
 }

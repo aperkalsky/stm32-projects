@@ -41,7 +41,7 @@ void TouchTask_Run(void *argument)
 
 	if (touchActivationSemaphore == NULL)
 	{
-		RTT_puts(0, "Touch activation semaphore is not initialized\r\n");
+//		RTT_puts(0, "Touch activation semaphore is not initialized\r\n");
 		return;
 	}
 
@@ -53,7 +53,7 @@ void TouchTask_Run(void *argument)
 		status = osSemaphoreAcquire(touchActivationSemaphore, osWaitForever);
 		if (status != osOK)
 		{
-			RTT_printf(0, "Touch activation wait failed: %d\r\n", (int)status);
+//			RTT_printf(0, "Touch activation wait failed: %d\r\n", (int)status);
 			continue;
 		}
 
@@ -69,8 +69,7 @@ void TouchTask_Run(void *argument)
 			}
 			if (status != osErrorTimeout)
 			{
-				RTT_printf(0, "Touch duration wait failed: %d\r\n",
-				           (int)status);
+//				RTT_printf(0, "Touch duration wait failed: %d\r\n", (int)status);
 			}
 			break;
 		}

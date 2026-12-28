@@ -144,7 +144,7 @@ void OnCmdGetFlashID(uint16_t seq)
 	FlashReset();
 	pOut->id = FlashReadID();
 
-	RTT_printf(0, "Flash ID = %08X\r\n", pOut->id);
+//	RTT_printf(0, "Flash ID = %08X\r\n", pOut->id);
 
 	SendResponse(
 			CMD_GET_FLASH_ID,
@@ -188,7 +188,7 @@ void OnCmdReadFlash(uint16_t seq, uint8_t* payload)
 	}
 	else
 	{
-		RTT_printf(0, "Flash read failed. Status = %d\r\n", status);
+//		RTT_printf(0, "Flash read failed. Status = %d\r\n", status);
 
 		SendResponse(
 				CMD_READ_FLASH,
@@ -229,7 +229,7 @@ void OnCmdWriteFlash(uint16_t seq, uint8_t* payload)
 	}
 	else
 	{
-		RTT_printf(0, "Flash write failed. Status = %d\r\n", status);
+//		RTT_printf(0, "Flash write failed. Status = %d\r\n", status);
 
 		SendResponse(
 				CMD_WRITE_FLASH,
@@ -321,7 +321,7 @@ static void OnCmdGetSdCardInfo(uint16_t seq, uint16_t len)
 		return;
 	}
 
-	RTT_printf(0, "SD card info query failed: %d\r\n", (int)status);
+//	RTT_printf(0, "SD card info query failed: %d\r\n", (int)status);
 	SendResponse(CMD_GET_SD_CARD_INFO, seq, TLV_STAT_FAILURE,
 	             NULL, 0U);
 }
@@ -350,7 +350,7 @@ static void OnCmdGetSdFileInfo(uint16_t seq, uint8_t* payload, uint16_t len)
 		return;
 	}
 
-	RTT_printf(0, "SD file info query failed: %d\r\n", (int)status);
+//	RTT_printf(0, "SD file info query failed: %d\r\n", (int)status);
 	SendResponse(CMD_GET_SD_FILE_INFO, seq,
 	             (status == LOG_INVALID_ARGUMENT)
 	             ? TLV_STAT_INVALID_ARGUMENT : TLV_STAT_FAILURE,
@@ -395,7 +395,7 @@ static void OnCmdGetSdFileData(uint16_t seq, uint8_t* payload, uint16_t len)
 		return;
 	}
 
-	RTT_printf(0, "SD file data read failed: %d\r\n", (int)status);
+//	RTT_printf(0, "SD file data read failed: %d\r\n", (int)status);
 	SendResponse(CMD_GET_SD_FILE_DATA, seq,
 	             (status == LOG_INVALID_ARGUMENT)
 	             ? TLV_STAT_INVALID_ARGUMENT : TLV_STAT_FAILURE,

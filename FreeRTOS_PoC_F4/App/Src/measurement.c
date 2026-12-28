@@ -74,46 +74,46 @@ static void Measurement_CaptureAndQueue(void)
 	{
 		if (temperature < 0.0f)
 		{
-			RTT_puts(0, "Measurement: negative temperature stored as zero\r\n");
+//			RTT_puts(0, "Measurement: negative temperature stored as zero\r\n");
 		}
 		else if (!Measurement_ConvertToX100(temperature,
 		                                   &measurement.temperature_x100))
 		{
-			RTT_puts(0, "Measurement: invalid temperature stored as zero\r\n");
+//			RTT_puts(0, "Measurement: invalid temperature stored as zero\r\n");
 		}
 
 		if (!Measurement_ConvertToX100(humidity, &measurement.humidity_x100))
 		{
-			RTT_puts(0, "Measurement: invalid humidity stored as zero\r\n");
+//			RTT_puts(0, "Measurement: invalid humidity stored as zero\r\n");
 		}
 	}
 	else
 	{
-		RTT_puts(0, "Measurement: temperature/humidity read failed\r\n");
+//		RTT_puts(0, "Measurement: temperature/humidity read failed\r\n");
 	}
 
 	if (pressureOk)
 	{
 		if (!Measurement_ConvertToX100(pressure, &measurement.pressure_x100))
 		{
-			RTT_puts(0, "Measurement: invalid pressure stored as zero\r\n");
+//			RTT_puts(0, "Measurement: invalid pressure stored as zero\r\n");
 		}
 	}
 	else
 	{
-		RTT_puts(0, "Measurement: pressure read failed\r\n");
+//		RTT_puts(0, "Measurement: pressure read failed\r\n");
 	}
 
 	logStatus = LOG_QueueMeasurement(&measurement);
 	if (logStatus != LOG_OK)
 	{
-		RTT_printf(0, "Measurement: queue insert failed: %d\r\n", (int)logStatus);
+//		RTT_printf(0, "Measurement: queue insert failed: %d\r\n", (int)logStatus);
 	}
 
 	displayQueued = DISPLAY_QueueMeasurement(&measurement);
 	if (!displayQueued)
 	{
-		RTT_puts(0, "Measurement: display queue insert failed\r\n");
+//		RTT_puts(0, "Measurement: display queue insert failed\r\n");
 	}
 }
 
@@ -135,10 +135,7 @@ static AppMode_t Measurement_DetectUsbMode(void)
 		break;
 	}
 
-#if defined(DEBUG) && defined(ENABLE_RTT_LOGGING)
-	SEGGER_RTT_printf(0, "USB mode = %d\r\n", (int)usbMode);
-#endif
-
+//	SEGGER_RTT_printf(0, "USB mode = %d\r\n", (int)usbMode);
 	return usbMode;
 }
 
@@ -166,7 +163,7 @@ void MeasurementTask_Run(void *argument)
 	if ((tickFrequency == 0U) || (MEASUREMENT_PERIOD_SEC == 0U) ||
 	    (periodTicksWide > 0x7FFFFFFFU))
 	{
-		RTT_puts(0, "Measurement: invalid measurement period\r\n");
+//		RTT_puts(0, "Measurement: invalid measurement period\r\n");
 		for (;;)
 		{
 			(void)osDelay((tickFrequency != 0U) ? tickFrequency : 1U);
@@ -181,7 +178,7 @@ void MeasurementTask_Run(void *argument)
 		nextWakeTime += periodTicks;
 		if (osDelayUntil(nextWakeTime) != osOK)
 		{
-			RTT_puts(0, "Measurement: periodic delay failed\r\n");
+//			RTT_puts(0, "Measurement: periodic delay failed\r\n");
 			(void)osDelay(tickFrequency);
 			nextWakeTime = osKernelGetTickCount();
 		}

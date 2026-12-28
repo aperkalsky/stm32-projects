@@ -87,7 +87,7 @@ FlashStatus_t FlashWaitUntilReady(uint32_t timeoutMs, uint32_t pollDelayMs)
 
 		// Inspect the received register byte (stored in statusRxBuf[1])
 		uint8_t statusRegister = statusRxBuf[1];
-		RTT_printf(0, "Flash stat = %02X\r\n", statusRegister);
+//		RTT_printf(0, "Flash stat = %02X\r\n", statusRegister);
 
 		if ((statusRegister & STATUS_WIP_BIT) == 0)
 		{
@@ -444,7 +444,7 @@ FlashStatus_t FlashRead(uint32_t address, void *buffer, uint32_t length)
 
 		status = FlashReadNonBlocking(address, pBuf, num_bytes_to_read, 200);
 
-		//		RTT_printf(0, "Num bytes to read = %d result = %d \r\n", num_bytes_to_read, status);
+//		RTT_printf(0, "Num bytes to read = %d result = %d \r\n", num_bytes_to_read, status);
 
 		if(status != FLASH_OK)
 		{
