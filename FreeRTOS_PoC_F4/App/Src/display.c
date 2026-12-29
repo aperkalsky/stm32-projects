@@ -18,10 +18,10 @@ extern TIM_HandleTypeDef htim13;
 static osMessageQueueId_t displayMeasurementQueue;
 static osSemaphoreId_t displayMeasurementSemaphore;
 
-static const uint32_t TEMPERATUREx100_MAX = 4000U;
+static const uint32_t TEMPERATUREx100_MAX = 3600U;
 static const uint32_t TEMPERATUREx100_MIN = 1500U;
 
-static const uint32_t HUMIDITYx100_MAX = 9000U;
+static const uint32_t HUMIDITYx100_MAX = 8000U;
 static const uint32_t HUMIDITYx100_MIN = 2000U;
 
 static const uint32_t PRESSUREx100_MAX = 93700U;
