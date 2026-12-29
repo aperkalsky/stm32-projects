@@ -45,12 +45,12 @@ void TouchTask_Run(void *argument)
 		return;
 	}
 
-	backlightDurationTicks =
-		BACKLIGHT_ON_DURATION_SEC * osKernelGetTickFreq();
+	backlightDurationTicks = BACKLIGHT_ON_DURATION_SEC * osKernelGetTickFreq();
 
 	for (;;)
 	{
 		status = osSemaphoreAcquire(touchActivationSemaphore, osWaitForever);
+
 		if (status != osOK)
 		{
 //			RTT_printf(0, "Touch activation wait failed: %d\r\n", (int)status);
@@ -61,8 +61,7 @@ void TouchTask_Run(void *argument)
 
 		for (;;)
 		{
-			status = osSemaphoreAcquire(touchActivationSemaphore,
-			                            backlightDurationTicks);
+			status = osSemaphoreAcquire(touchActivationSemaphore, backlightDurationTicks);
 			if (status == osOK)
 			{
 				continue;
