@@ -22,10 +22,10 @@ static const uint32_t TEMPERATUREx100_MAX = 4000U;
 static const uint32_t TEMPERATUREx100_MIN = 1500U;
 
 static const uint32_t HUMIDITYx100_MAX = 9000U;
-static const uint32_t HUMIDITYx100_MIN = 1500U;
+static const uint32_t HUMIDITYx100_MIN = 2000U;
 
-static const uint32_t PRESSUREx100_MAX = 130000U;
-static const uint32_t PRESSUREx100_MIN = 80000U;
+static const uint32_t PRESSUREx100_MAX = 93700U;
+static const uint32_t PRESSUREx100_MIN = 91700U;
 
 static uint16_t temperatureGraph[DISPLAY_GRAPH_WIDTH];
 static uint16_t humidityGraph[DISPLAY_GRAPH_WIDTH];
